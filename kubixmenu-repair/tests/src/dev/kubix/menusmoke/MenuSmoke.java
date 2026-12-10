@@ -1,0 +1,181 @@
+package dev.kubix.menusmoke;
+
+import java.lang.reflect.*;
+import java.util.*;
+import org.powernukkitx.Player;
+import org.powernukkitx.Server;
+import org.powernukkitx.inventory.Inventory;
+import org.powernukkitx.level.Level;
+import org.powernukkitx.plugin.PluginBase;
+
+/** Server-side stand-in only: no real Bedrock packets or client rendering. */
+public final class MenuSmoke extends PluginBase {
+    private static Inventory opened;
+    private static Runnable closeAck;
+    private static FakeInventory fakeInventory;
+    private static long balance;
+    private static int removedCount;
+    private static boolean partialDelivery;
+    private static final List<org.cloudburstmc.protocol.bedrock.packet.BedrockPacket> packets = new ArrayList<>();
+    public long getBalance(UUID id) { return balance; }
+    public boolean charge(UUID id, long amount) { balance -= amount; return true; }
+    public void refund(UUID id, long amount) { balance += amount; }
+    public static class FakeInventory extends org.powernukkitx.inventory.HumanInventory {
+        public FakeInventory() { super(null); }
+        @Override public boolean canAddItem(org.powernukkitx.item.Item item) { return true; }
+        @Override public org.powernukkitx.item.Item[] addItem(org.powernukkitx.item.Item... items) {
+            if (!partialDelivery) return org.powernukkitx.item.Item.EMPTY_ARRAY;
+            var remaining = items[0].clone(); remaining.setCount(3);
+            return new org.powernukkitx.item.Item[]{remaining};
+        }
+        @Override public org.powernukkitx.item.Item[] removeItem(org.powernukkitx.item.Item... items) {
+            removedCount = items[0].getCount();
+            return org.powernukkitx.item.Item.EMPTY_ARRAY;
+        }
+    }
+    public static class FakePlayer extends Player {
+        public FakePlayer() { super(null, null); }
+        @Override public UUID getUniqueId() { return new UUID(42, 23); }
+        @Override public String getName() { return "MenuSmoke"; }
+        @Override public String getDisplayName() { return "MenuSmoke"; }
+        @Override public Level getLevel() { return Server.getInstance().getDefaultLevel(); }
+        @Override public Server getServer() { return Server.getInstance(); }
+        @Override public boolean isOnline() { return true; }
+        @Override public org.powernukkitx.level.Position getPosition() { return new org.powernukkitx.level.Position(20, 80, 20, getLevel()); }
+        @Override public org.powernukkitx.math.Vector3 getDirectionVector() { return new org.powernukkitx.math.Vector3(1, 0, 0); }
+        @Override public float getWidth() { return 0.6f; }
+        @Override public float getHeight() { return 1.8f; }
+        @Override public void sendPacket(org.cloudburstmc.protocol.bedrock.packet.BedrockPacket packet) { packets.add(packet); }
+        @Override public org.powernukkitx.inventory.HumanInventory getInventory() { return fakeInventory; }
+        @Override public int addWindow(Inventory inventory) { opened = inventory; return 7; }
+        @Override public Optional<Inventory> getTopWindow() { return Optional.ofNullable(opened); }
+        @Override public int getWindowId(Inventory inventory) { return inventory == opened ? 7 : -1; }
+        @Override public void removeWindow(Inventory inventory) { if (inventory == opened) opened = null; }
+        @Override public void waitForAck(Runnable runnable) { closeAck = runnable; }
+        @Override public void sendMessage(String msg) { /* messages are not a client/UI assertion */ }
+    }
+    @Override public void onEnable() {
+        getServer().getScheduler().scheduleDelayedTask(this, () -> {
+            try { runTest(); }
+            catch (Throwable ex) { getLogger().critical("MENU_SMOKE_FAILED", ex); }
+        }, 40);
+    }
+    private void runTest() throws Exception {
+        var plugin = getServer().getPluginManager().getPlugin("KubixMENU");
+        if (plugin == null || !plugin.isEnabled()) throw new AssertionError("KubixMENU not enabled");
+        var cls = plugin.getClass();
+        var field = cls.getDeclaredField("menus"); field.setAccessible(true);
+        var menus = (List<?>) field.get(plugin);
+        if (menus.size() != 13) throw new AssertionError("Expected 13 menus, got " + menus.size());
+        var defClass = menus.get(0).getClass();
+        var source = defClass.getDeclaredMethod("source"); source.setAccessible(true);
+        var items = defClass.getDeclaredMethod("items"); items.setAccessible(true);
+        var open = cls.getDeclaredMethod("openMenu", Player.class, defClass); open.setAccessible(true);
+        var f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe"); f.setAccessible(true);
+        var unsafe = (sun.misc.Unsafe)f.get(null);
+        var player = (FakePlayer) unsafe.allocateInstance(FakePlayer.class);
+        player.spawned = true; // BaseInventory refuses to send contents to unspawned players
+        int totalItems = 0;
+        for (Object menu : menus) {
+            opened = null;
+            try { open.invoke(plugin, player, menu); }
+            catch (InvocationTargetException ex) { throw new AssertionError("Opening " + source.invoke(menu), ex.getCause()); }
+            if (opened == null) throw new AssertionError("Window not opened for " + source.invoke(menu));
+            String menuSource = (String)source.invoke(menu);
+            if (menuSource.equals("menu.yml") || menuSource.equals("menus/donateshop.yml")) {
+                // Inspect the actual PNX FakeBlock packets; no real client receives them.
+                var inventoryClass = opened.getClass();
+                String fieldName = opened.getSize() == 27 ? "chest" : "fakeDoubleChest";
+                var fake = inventoryClass.getDeclaredField(fieldName); fake.setAccessible(true);
+                var block = (org.powernukkitx.inventory.fake.FakeBlock)fake.get(opened);
+                packets.clear();
+                block.create(player, ((org.powernukkitx.inventory.fake.FakeInventory)opened).getTitle());
+                var actors = packets.stream().filter(p -> p instanceof org.cloudburstmc.protocol.bedrock.packet.BlockActorDataPacket)
+                        .map(p -> (org.cloudburstmc.protocol.bedrock.packet.BlockActorDataPacket)p).toList();
+                int expected = opened.getSize() == 27 ? 1 : 2;
+                if (actors.size() != expected) throw new AssertionError("Bad fake chest count " + menuSource);
+                for (var actor : actors) {
+                    var nbt = actor.getActorDataTags();
+                    if (!"Chest".equals(nbt.getString("id"))) throw new AssertionError("Bad chest entity id: " + nbt);
+                    if (expected == 2 && !nbt.containsKey("pairx")) throw new AssertionError("Missing double chest pair");
+                }
+                String methodName = opened.getSize() == 27 ? "openAfterSpawn" : "openAfterFakeChestSpawn";
+                var openAfter = inventoryClass.getDeclaredMethod(methodName, Player.class); openAfter.setAccessible(true);
+                openAfter.invoke(opened, player);
+                if (packets.stream().noneMatch(p -> p instanceof org.cloudburstmc.protocol.bedrock.packet.ContainerOpenPacket))
+                    throw new AssertionError("No ContainerOpen for " + menuSource);
+                if (packets.stream().noneMatch(p -> p instanceof org.cloudburstmc.protocol.bedrock.packet.InventoryContentPacket))
+                    throw new AssertionError("No InventoryContent for " + menuSource);
+                if (packets.stream().anyMatch(p -> p instanceof org.cloudburstmc.protocol.bedrock.packet.ContainerClosePacket))
+                    throw new AssertionError("Unexpected ContainerClose for " + menuSource);
+                getLogger().info("MENU_SMOKE_PACKET_PASSED " + menuSource + " actors=" + expected);
+            }
+            int n = ((List<?>)items.invoke(menu)).size(); totalItems += n;
+            getLogger().info("MENU_SMOKE_OPENED " + source.invoke(menu) + " items=" + n + " slots=" + opened.getSize());
+        }
+        // Exercise the real partial-delivery rollback branch using a fake points API
+        // and inventory. No real currency or production plugin is involved.
+        fakeInventory = (FakeInventory) unsafe.allocateInstance(FakeInventory.class);
+        for (String[] entry : new String[][]{
+                {"pointsApi", ""}, {"pointsBalanceMethod", "getBalance"},
+                {"pointsChargeMethod", "charge"}, {"pointsRefundMethod", "refund"}}) {
+            var pf = cls.getDeclaredField(entry[0]); pf.setAccessible(true);
+            if (entry[1].isEmpty()) pf.set(plugin, this);
+            else if (entry[1].equals("getBalance")) pf.set(plugin, getClass().getMethod(entry[1], UUID.class));
+            else pf.set(plugin, getClass().getMethod(entry[1], UUID.class, long.class));
+        }
+        Object valuable = menus.stream().filter(m -> {
+            try { return source.invoke(m).equals("menus/donate-valuable.yml"); } catch (Exception e) { throw new RuntimeException(e); }
+        }).findFirst().orElseThrow();
+        List<?> products = (List<?>)items.invoke(valuable);
+        var price = products.get(0).getClass().getDeclaredMethod("price"); price.setAccessible(true);
+        Object product = null;
+        for (Object item : products) if (((Long) price.invoke(item)) == 399L) { product = item; break; }
+        if (product == null) throw new AssertionError("Test product missing");
+        var purchase = cls.getDeclaredMethod("purchaseMenuItem", Player.class, product.getClass(), String.class);
+        purchase.setAccessible(true);
+        balance = 10000; partialDelivery = true; removedCount = 0;
+        boolean result;
+        try { result = (Boolean)purchase.invoke(plugin, player, product, "smoke"); }
+        catch (InvocationTargetException ex) { throw new AssertionError("Partial purchase rollback", ex.getCause()); }
+        if (result || balance != 10000 || removedCount != 5) throw new AssertionError("Partial purchase rollback or refund");
+        balance = 10000; partialDelivery = false;
+        result = (Boolean)purchase.invoke(plugin, player, product, "smoke");
+        if (!result || balance != 9601) throw new AssertionError("Successful mock purchase");
+        getLogger().info("MENU_SMOKE_MOCK_PURCHASE_PASSED (including partial rollback)");
+        // Exercise scheduling and two queued transitions, with a manually supplied ACK.
+        // This does not emulate the client's GUI or real network acknowledgements.
+        var command = cls.getDeclaredMethod("openMenuCommand", org.powernukkitx.command.CommandSender.class, defClass);
+        command.setAccessible(true);
+        Object main = menus.stream().filter(m -> {
+            try { return source.invoke(m).equals("menu.yml"); } catch (Exception e) { throw new RuntimeException(e); }
+        }).findFirst().orElseThrow();
+        Object shop = menus.stream().filter(m -> {
+            try { return source.invoke(m).equals("menus/donateshop.yml"); } catch (Exception e) { throw new RuntimeException(e); }
+        }).findFirst().orElseThrow();
+        Object test = menus.stream().filter(m -> {
+            try { return source.invoke(m).equals("menus/test.yml"); } catch (Exception e) { throw new RuntimeException(e); }
+        }).findFirst().orElseThrow();
+        opened = null;
+        int count = totalItems;
+        command.invoke(plugin, player, main);
+        getServer().getScheduler().scheduleDelayedTask(this, () -> {
+            try {
+                if (opened == null || opened.getSize() != 27) throw new AssertionError("First scheduled menu");
+                closeAck = null;
+                command.invoke(plugin, player, shop);
+                command.invoke(plugin, player, test);
+                if (opened != null || closeAck == null) throw new AssertionError("Waiting for close ACK");
+                closeAck.run();
+                getServer().getScheduler().scheduleDelayedTask(this, () -> {
+                    try {
+                        if (opened == null || opened.getSize() != 27) throw new AssertionError("Latest menu transition");
+                        String title = ((org.powernukkitx.inventory.fake.FakeInventory)opened).getTitle();
+                        if (!title.contains("Тестовое")) throw new AssertionError("Wrong queued menu: " + title);
+                        getLogger().info("MENU_SMOKE_PASSED menus=" + menus.size() + " definitions=" + count + " queued-transitions=2");
+                    } catch (Throwable ex) { getLogger().critical("MENU_SMOKE_FAILED", ex); }
+                }, 5);
+            } catch (Throwable ex) { getLogger().critical("MENU_SMOKE_FAILED", ex); }
+        }, 5);
+    }
+}

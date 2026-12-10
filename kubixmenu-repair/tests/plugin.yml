@@ -1,0 +1,5 @@
+name: MenuSmoke
+main: dev.kubix.menusmoke.MenuSmoke
+version: '1.0'
+api: ['3.0.6']
+depend: ['KubixMENU']
