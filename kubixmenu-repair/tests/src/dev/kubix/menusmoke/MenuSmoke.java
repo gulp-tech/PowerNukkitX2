@@ -367,9 +367,22 @@ public final class MenuSmoke extends PluginBase {
                 if (confirmedClick.isCancelled() || called[0] != 1) throw new AssertionError("Confirmed menu handler blocked");
                 var lateNone = new org.powernukkitx.event.server.PacketReceiveEvent(player, nonePacket);
                 getServer().getPluginManager().callEvent(lateNone);
-                if (lateNone.isCancelled()) throw new AssertionError("NONE close suppressed after handshake");
+                if (!lateNone.isCancelled() || opened != menu) throw new AssertionError("Late NONE closed confirmed menu");
+                // Even after all expected warnings, a late NONE must not destroy the window.
+                for (int i = 0; i < 20; i++) getServer().getPluginManager().callEvent(
+                        new org.powernukkitx.event.server.PacketReceiveEvent(player, warning));
+                var afterWarnings = new org.powernukkitx.event.server.PacketReceiveEvent(player, nonePacket);
+                getServer().getPluginManager().callEvent(afterWarnings);
+                if (!afterWarnings.isCancelled() || opened != menu) throw new AssertionError("Late NONE after warnings closed menu");
+                craftingGrid.setItem(0, org.powernukkitx.item.Item.get("minecraft:stone"));
+                var occupiedDuringFinalization = new org.powernukkitx.event.server.PacketReceiveEvent(player, nonePacket);
+                getServer().getPluginManager().callEvent(occupiedDuringFinalization);
+                if (occupiedDuringFinalization.isCancelled()) throw new AssertionError("Suppressed occupied grid after confirmation");
+                craftingGrid.clearAll();
+                var closeAfterConfirm = new org.powernukkitx.event.server.PacketReceiveEvent(player, ownPacket);
+                getServer().getPluginManager().callEvent(closeAfterConfirm);
+                if (closeAfterConfirm.isCancelled()) throw new AssertionError("Own close suppressed during finalization");
                 player.removeWindow(menu);
-                // No acknowledgement: bounded timeout removes the top window.
                 opened = menu; windowIndex.put((byte)7, menu);
                 start.invoke(null, player, openPacket, menu, plugin);
                 var reopenedClick = new org.powernukkitx.event.inventory.ItemStackRequestActionEvent(player, null, null);
@@ -377,11 +390,29 @@ public final class MenuSmoke extends PluginBase {
                 if (!reopenedClick.isCancelled() || called[0] != 1) throw new AssertionError("Stale confirmation accepted on reopen");
                 getServer().getScheduler().scheduleDelayedTask(this, () -> {
                     try {
-                        if (opened != null) throw new AssertionError("Unconfirmed window survived timeout");
-                        getLogger().info("MENU_SMOKE_HANDSHAKE_AND_TIMEOUT_PASSED");
-                        getLogger().info("MENU_SMOKE_PASSED menus=" + menuCount + " definitions=" + count + " queued-transitions=2");
+                        var ackAgain = new org.powernukkitx.event.server.PacketReceiveEvent(player, warning);
+                        getServer().getPluginManager().callEvent(ackAgain);
+                        if (!ackAgain.isCancelled()) throw new AssertionError("Second acknowledgement missed");
+                        getServer().getScheduler().scheduleDelayedTask(this, () -> {
+                            try {
+                                var afterGrace = new org.powernukkitx.event.server.PacketReceiveEvent(player, nonePacket);
+                                getServer().getPluginManager().callEvent(afterGrace);
+                                if (afterGrace.isCancelled()) throw new AssertionError("NONE remained suppressed after finalization timeout");
+                                player.removeWindow(menu);
+                                // No acknowledgement: bounded timeout removes the top window.
+                                opened = menu; windowIndex.put((byte)7, menu);
+                                start.invoke(null, player, openPacket, menu, plugin);
+                                getServer().getScheduler().scheduleDelayedTask(this, () -> {
+                                    try {
+                                        if (opened != null) throw new AssertionError("Unconfirmed window survived timeout");
+                                        getLogger().info("MENU_SMOKE_HANDSHAKE_FINALIZATION_AND_TIMEOUT_PASSED");
+                                        getLogger().info("MENU_SMOKE_PASSED menus=" + menuCount + " definitions=" + count + " queued-transitions=2");
+                                    } catch (Throwable ex) { getLogger().critical("MENU_SMOKE_FAILED", ex); }
+                                }, 25);
+                            } catch (Throwable ex) { getLogger().critical("MENU_SMOKE_FAILED", ex); }
+                        }, 22);
                     } catch (Throwable ex) { getLogger().critical("MENU_SMOKE_FAILED", ex); }
-                }, 25);
+                }, 3);
             } catch (Throwable ex) { getLogger().critical("MENU_SMOKE_FAILED", ex); }
         }, 3);
     }
