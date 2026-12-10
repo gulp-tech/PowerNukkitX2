@@ -16,6 +16,7 @@ public final class MenuSmoke extends PluginBase {
     private static long balance;
     private static int removedCount;
     private static boolean partialDelivery;
+    private static boolean runInventoryClose;
     private static final com.google.common.collect.BiMap<Byte, Inventory> windowIndex = com.google.common.collect.HashBiMap.create();
     private static org.powernukkitx.inventory.CraftingGridInventory craftingGrid;
     private static org.powernukkitx.inventory.PlayerCursorInventory cursorInventory;
@@ -62,10 +63,12 @@ public final class MenuSmoke extends PluginBase {
         @Override public Inventory getWindowById(int id) { return MenuSmoke.windowIndex.get((byte) id); }
         @Override public int getInventoryWindowId() { return Integer.MIN_VALUE; }
         @Override public void setClosingWindowId(int id) { }
+        @Override public int getClosingWindowId() { return Integer.MIN_VALUE; }
         @Override public org.powernukkitx.inventory.CraftingGridInventory getCraftingGrid() { return craftingGrid; }
         @Override public org.powernukkitx.inventory.PlayerCursorInventory getCursorInventory() { return cursorInventory; }
         @Override public int addWindow(Inventory inventory, Byte id) { MenuSmoke.windowIndex.put(id, inventory); return id; }
         @Override public void removeWindow(Inventory inventory) {
+            if (inventory == opened && runInventoryClose) inventory.close(this);
             if (inventory == opened) opened = null;
             MenuSmoke.windowIndex.values().remove(inventory);
         }
@@ -97,6 +100,9 @@ public final class MenuSmoke extends PluginBase {
         craftingGrid = new org.powernukkitx.inventory.CraftingGridInventory(player);
         cursorInventory = new org.powernukkitx.inventory.PlayerCursorInventory(player);
         Inventory mainWindow = null;
+        Inventory doubleWindow = null;
+        org.powernukkitx.inventory.fake.FakeBlock doubleBlock = null;
+        org.powernukkitx.inventory.fake.FakeBlock singleBlock = null;
         int totalItems = 0;
         for (Object menu : menus) {
             opened = null;
@@ -111,6 +117,8 @@ public final class MenuSmoke extends PluginBase {
                 String fieldName = opened.getSize() == 27 ? "chest" : "fakeDoubleChest";
                 var fake = inventoryClass.getDeclaredField(fieldName); fake.setAccessible(true);
                 var block = (org.powernukkitx.inventory.fake.FakeBlock)fake.get(opened);
+                if (opened.getSize() == 54) { doubleWindow = opened; doubleBlock = block; }
+                else singleBlock = block;
                 packets.clear();
                 block.create(player, ((org.powernukkitx.inventory.fake.FakeInventory)opened).getTitle());
                 var actors = packets.stream().filter(p -> p instanceof org.cloudburstmc.protocol.bedrock.packet.BlockActorDataPacket)
@@ -122,11 +130,29 @@ public final class MenuSmoke extends PluginBase {
                     if (!"Chest".equals(nbt.getString("id"))) throw new AssertionError("Bad chest entity id: " + nbt);
                     if (expected == 2 && !nbt.containsKey("pairx")) throw new AssertionError("Missing double chest pair");
                 }
+                if (expected == 2) {
+                    if (!(packets.get(0) instanceof org.cloudburstmc.protocol.bedrock.packet.UpdateBlockPacket)
+                            || !(packets.get(1) instanceof org.cloudburstmc.protocol.bedrock.packet.UpdateBlockPacket))
+                        throw new AssertionError("Both blocks must precede actor data");
+                    var a = actors.get(0); var b = actors.get(1);
+                    var ap = a.getBlockPosition(); var bp = b.getBlockPosition();
+                    var an = a.getActorDataTags(); var bn = b.getActorDataTags();
+                    if (an.getInt("pairx") != bp.getX() || an.getInt("pairz") != bp.getZ()
+                            || bn.getInt("pairx") != ap.getX() || bn.getInt("pairz") != ap.getZ()
+                            || an.getBoolean("pairlead") == bn.getBoolean("pairlead"))
+                        throw new AssertionError("Invalid chest pair tags: " + an + " " + bn);
+                }
                 String methodName = opened.getSize() == 27 ? "openAfterSpawn" : "openAfterFakeChestSpawn";
                 var openAfter = inventoryClass.getDeclaredMethod(methodName, Player.class); openAfter.setAccessible(true);
                 openAfter.invoke(opened, player);
                 if (packets.stream().noneMatch(p -> p instanceof org.cloudburstmc.protocol.bedrock.packet.ContainerOpenPacket))
                     throw new AssertionError("No ContainerOpen for " + menuSource);
+                if (expected == 2) {
+                    var sentOpen = (org.cloudburstmc.protocol.bedrock.packet.ContainerOpenPacket) packets.stream()
+                            .filter(p -> p instanceof org.cloudburstmc.protocol.bedrock.packet.ContainerOpenPacket).findFirst().orElseThrow();
+                    var lead = actors.stream().filter(p -> p.getActorDataTags().getBoolean("pairlead")).findFirst().orElseThrow();
+                    if (!sentOpen.getPosition().equals(lead.getBlockPosition())) throw new AssertionError("Open position is not lead chest");
+                }
                 if (packets.stream().noneMatch(p -> p instanceof org.cloudburstmc.protocol.bedrock.packet.InventoryContentPacket))
                     throw new AssertionError("No InventoryContent for " + menuSource);
                 if (packets.stream().anyMatch(p -> p instanceof org.cloudburstmc.protocol.bedrock.packet.ContainerClosePacket))
@@ -136,6 +162,41 @@ public final class MenuSmoke extends PluginBase {
             int n = ((List<?>)items.invoke(menu)).size(); totalItems += n;
             getLogger().info("MENU_SMOKE_OPENED " + source.invoke(menu) + " items=" + n + " slots=" + opened.getSize());
         }
+        // Reproduce the user's failed 54-slot window: -1 must not leave a ghost window.
+        opened = doubleWindow;
+        windowIndex.clear(); windowIndex.put((byte)-1, craftingGrid); windowIndex.put((byte)7, doubleWindow);
+        var rejected = new org.cloudburstmc.protocol.bedrock.packet.ContainerClosePacket();
+        rejected.setContainerID((byte)-1);
+        rejected.setContainerType(org.cloudburstmc.protocol.bedrock.data.inventory.ContainerType.NONE);
+        var rejectedEvent = new org.powernukkitx.event.server.PacketReceiveEvent(player, rejected);
+        getServer().getPluginManager().callEvent(rejectedEvent);
+        if (rejectedEvent.isCancelled()) throw new AssertionError("Rejected double chest left open");
+        var rejectedHolder = (FakeHolder) unsafe.allocateInstance(FakeHolder.class);
+        runInventoryClose = true;
+        new org.powernukkitx.network.process.handler.ContainerCloseHandler().handle(rejected, rejectedHolder, getServer());
+        runInventoryClose = false;
+        if (opened != null || closeAck == null) throw new AssertionError("Rejected chest did not schedule cleanup");
+        closeAck.run();
+        var blockToCheck = doubleBlock;
+        var newBlock = singleBlock;
+        var oldPositions = doubleBlock.getLastPositions(player).stream().map(p -> org.cloudburstmc.math.vector.Vector3i.from(p.getFloorX(), p.getFloorY(), p.getFloorZ())).toList();
+        newBlock.create(player, "New window");
+        var newPositions = newBlock.getLastPositions(player).stream().map(p -> org.cloudburstmc.math.vector.Vector3i.from(p.getFloorX(), p.getFloorY(), p.getFloorZ())).toList();
+        if (oldPositions.stream().noneMatch(newPositions::contains)) throw new AssertionError("Fixture chests do not overlap");
+        packets.clear();
+        getServer().getScheduler().scheduleDelayedTask(this, () -> {
+            try {
+                if (!blockToCheck.getLastPositions(player).isEmpty()) throw new AssertionError("Chest positions not restored");
+                var updates = packets.stream().filter(p -> p instanceof org.cloudburstmc.protocol.bedrock.packet.UpdateBlockPacket)
+                        .map(p -> ((org.cloudburstmc.protocol.bedrock.packet.UpdateBlockPacket)p).getBlockPosition()).toList();
+                for (var pos : oldPositions) {
+                    if (newPositions.contains(pos) && updates.contains(pos)) throw new AssertionError("Old cleanup erased new window");
+                    if (!newPositions.contains(pos) && !updates.contains(pos)) throw new AssertionError("Old chest half not restored");
+                }
+                newBlock.remove(player);
+                getLogger().info("MENU_SMOKE_REJECTED_DOUBLE_CLEANUP_PASSED");
+            } catch (Throwable ex) { getLogger().critical("MENU_SMOKE_FAILED", ex); }
+        }, 3);
         // Reproduce handling of a client close for the permanent crafting window (-1).
         opened = mainWindow;
         windowIndex.clear(); windowIndex.put((byte)-1, craftingGrid);

@@ -26,6 +26,9 @@ final class MenuTrace {
         // PNX resetInventory closes the current top window even when -1 denotes its
         // permanent crafting window. Only intercept the safe, empty-grid case;
         // otherwise let PNX return cursor/crafting items normally.
+        // In the real-client trace a failed double chest sends -1 immediately.
+        // Let PNX close it rather than leave a ghost chest and a stuck top window.
+        if (top instanceof DoubleChestMenuInventory) return;
         if (event.isCancelled() || packet.getContainerID() != -1 || player.getWindowId(top) < 0
                 || player.isInventoryOpen() || player.getInventoryWindowId() == -1
                 || !empty(player.getCraftingGrid()) || !empty(player.getCursorInventory())) return;

@@ -79,7 +79,7 @@ public final class PatchWindows {
                 if (counts.getOrDefault(prefix + old, 0) != 1)
                     throw new IllegalStateException("Unexpected count: " + prefix + old + " = " + counts.getOrDefault(prefix + old, 0));
             if (counts.getOrDefault("mode label", 0) != 1) throw new IllegalStateException("Unexpected mode label count");
-            for (String name : List.of("SingleChestMenuInventory", "SafeSingleChest", "SafeDoubleChest", "MenuTrace")) {
+            for (String name : List.of("SingleChestMenuInventory", "SafeSingleChest", "SafeDoubleChest", "MenuTrace", "FakeChestOwnership", "FakeChestOwnership$Owner")) {
                 String path = PKG + name + ".class";
                 if (jar.getEntry(path) != null) throw new IllegalStateException("Entry exists: " + path);
                 JarEntry dst = new JarEntry(path); dst.setTime(0L);
