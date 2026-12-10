@@ -35,7 +35,12 @@ public final class PatchWindows {
                                 return new MethodVisitor(Opcodes.ASM9, super.visitMethod(a, name, d, s, e)) {
                                     @Override public void visitCode() {
                                         super.visitCode();
-                                        if (className.equals(PKG + "KubixMenuPlugin.class") && name.equals("onPacketReceive")) {
+                                        if (className.equals(PKG + "KubixMenuPlugin.class") && name.equals("onEnable") && d.equals("()V")) {
+                                            counts.merge("trace install", 1, Integer::sum);
+                                            super.visitVarInsn(Opcodes.ALOAD, 0);
+                                            super.visitMethodInsn(Opcodes.INVOKESTATIC, PKG + "MenuTrace", "install",
+                                                    "(Lorg/powernukkitx/plugin/PluginBase;)V", false);
+                                        } else if (className.equals(PKG + "KubixMenuPlugin.class") && name.equals("onPacketReceive")) {
                                             super.visitVarInsn(Opcodes.ALOAD, 1);
                                             super.visitMethodInsn(Opcodes.INVOKESTATIC, PKG + "MenuTrace", "received",
                                                     "(Lorg/powernukkitx/event/server/PacketReceiveEvent;)V", false);
@@ -79,7 +84,8 @@ public final class PatchWindows {
                 if (counts.getOrDefault(prefix + old, 0) != 1)
                     throw new IllegalStateException("Unexpected count: " + prefix + old + " = " + counts.getOrDefault(prefix + old, 0));
             if (counts.getOrDefault("mode label", 0) != 1) throw new IllegalStateException("Unexpected mode label count");
-            for (String name : List.of("SingleChestMenuInventory", "SafeSingleChest", "SafeDoubleChest", "MenuTrace", "FakeChestOwnership", "FakeChestOwnership$Owner")) {
+            if (counts.getOrDefault("trace install", 0) != 1) throw new IllegalStateException("Unexpected trace install count");
+            for (String name : List.of("SingleChestMenuInventory", "SafeSingleChest", "SafeDoubleChest", "MenuTrace", "MenuPacketTrace", "FakeChestOwnership", "FakeChestOwnership$Owner")) {
                 String path = PKG + name + ".class";
                 if (jar.getEntry(path) != null) throw new IllegalStateException("Entry exists: " + path);
                 JarEntry dst = new JarEntry(path); dst.setTime(0L);

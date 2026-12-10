@@ -54,7 +54,11 @@ public final class MenuSmoke extends PluginBase {
         @Override public org.powernukkitx.math.Vector3 getDirectionVector() { return new org.powernukkitx.math.Vector3(1, 0, 0); }
         @Override public float getWidth() { return 0.6f; }
         @Override public float getHeight() { return 1.8f; }
-        @Override public void sendPacket(org.cloudburstmc.protocol.bedrock.packet.BedrockPacket packet) { packets.add(packet); }
+        @Override public void sendPacket(org.cloudburstmc.protocol.bedrock.packet.BedrockPacket packet) {
+            var event = new org.powernukkitx.event.server.PacketSendEvent(this, packet);
+            getServer().getPluginManager().callEvent(event);
+            if (!event.isCancelled()) packets.add(packet);
+        }
         @Override public org.powernukkitx.inventory.HumanInventory getInventory() { return fakeInventory; }
         @Override public int addWindow(Inventory inventory) { opened = inventory; return 7; }
         @Override public Optional<Inventory> getTopWindow() { return Optional.ofNullable(opened); }
@@ -84,6 +88,9 @@ public final class MenuSmoke extends PluginBase {
     private void runTest() throws Exception {
         var plugin = getServer().getPluginManager().getPlugin("KubixMENU");
         if (plugin == null || !plugin.isEnabled()) throw new AssertionError("KubixMENU not enabled");
+        if (java.util.Arrays.stream(org.powernukkitx.event.server.PacketSendEvent.getHandlers().getRegisteredListeners())
+                .noneMatch(l -> l.getPlugin() == plugin && l.getListener().getClass().getSimpleName().equals("MenuPacketTrace")))
+            throw new AssertionError("Packet observer was not registered");
         var cls = plugin.getClass();
         var field = cls.getDeclaredField("menus"); field.setAccessible(true);
         var menus = (List<?>) field.get(plugin);
@@ -206,16 +213,14 @@ public final class MenuSmoke extends PluginBase {
         var closeEvent = new org.powernukkitx.event.server.PacketReceiveEvent(player, closePacket);
         packets.clear();
         getServer().getPluginManager().callEvent(closeEvent);
-        if (!closeEvent.isCancelled() || opened != mainWindow) throw new AssertionError("-1 close reset active menu");
+        if (closeEvent.isCancelled()) throw new AssertionError("Single chest rejected close was suppressed");
+        var holder = (FakeHolder) unsafe.allocateInstance(FakeHolder.class);
+        new org.powernukkitx.network.process.handler.ContainerCloseHandler().handle(closePacket, holder, getServer());
+        if (opened != null) throw new AssertionError("Rejected single chest remained open");
         long acknowledgements = packets.stream().filter(p -> p instanceof org.cloudburstmc.protocol.bedrock.packet.ContainerClosePacket c && c.getContainerID() == -1 && !c.isServerInitiatedClose()).count();
         if (acknowledgements != 1) throw new AssertionError("Missing -1 close acknowledgement");
-        // Never suppress the core's item-return behavior for a nonempty crafting grid.
-        craftingGrid.setItem(0, org.powernukkitx.item.Item.get("minecraft:stone"));
-        var occupied = new org.powernukkitx.event.server.PacketReceiveEvent(player, closePacket);
-        getServer().getPluginManager().callEvent(occupied);
-        if (occupied.isCancelled()) throw new AssertionError("Suppressed close with occupied crafting grid");
-        craftingGrid.clearAll();
         // Closing the active window must still flow through the actual PNX handler.
+        opened = mainWindow;
         windowIndex.put((byte)7, mainWindow);
         var ownPacket = new org.cloudburstmc.protocol.bedrock.packet.ContainerClosePacket();
         ownPacket.setContainerID((byte)7);
@@ -223,7 +228,6 @@ public final class MenuSmoke extends PluginBase {
         var ownEvent = new org.powernukkitx.event.server.PacketReceiveEvent(player, ownPacket);
         getServer().getPluginManager().callEvent(ownEvent);
         if (ownEvent.isCancelled()) throw new AssertionError("Suppressed menu's own close");
-        var holder = (FakeHolder) unsafe.allocateInstance(FakeHolder.class);
         new org.powernukkitx.network.process.handler.ContainerCloseHandler().handle(ownPacket, holder, getServer());
         if (opened != null) throw new AssertionError("Menu's own close did not remove the window");
         getLogger().info("MENU_SMOKE_CLOSE_MINUS_ONE_AND_OWN_ID_PASSED");
