@@ -18,6 +18,27 @@ final class MenuTrace {
         if (!(event.getPacket() instanceof ContainerClosePacket packet)) return;
         Player player = event.getPlayer();
         if (player == null || !(player.getTopWindow().orElse(null) instanceof KubixMenuInventory)) return;
-        window(player, "client close id=" + packet.getContainerID());
+        Inventory top = player.getTopWindow().orElse(null);
+        Inventory referenced = player.getWindowById(packet.getContainerID());
+        window(player, "client close id=" + packet.getContainerID() + " type=" + packet.getContainerType()
+                + " inventoryOpen=" + player.isInventoryOpen() + " inventoryId=" + player.getInventoryWindowId()
+                + " referenced=" + (referenced == null ? "none" : referenced.getClass().getSimpleName()));
+        // PNX resetInventory closes the current top window even when -1 denotes its
+        // permanent crafting window. Only intercept the safe, empty-grid case;
+        // otherwise let PNX return cursor/crafting items normally.
+        if (event.isCancelled() || packet.getContainerID() != -1 || player.getWindowId(top) < 0
+                || player.isInventoryOpen() || player.getInventoryWindowId() == -1
+                || !empty(player.getCraftingGrid()) || !empty(player.getCursorInventory())) return;
+        ContainerClosePacket response = new ContainerClosePacket();
+        response.setContainerID(packet.getContainerID());
+        response.setContainerType(referenced == null ? packet.getContainerType() : referenced.getType());
+        response.setServerInitiatedClose(false);
+        event.setCancelled(true);
+        player.sendPacket(response);
+        player.setClosingWindowId(Integer.MIN_VALUE);
+        window(player, "acknowledged close -1 without resetting menu");
+    }
+    private static boolean empty(Inventory inventory) {
+        return inventory != null && inventory.getContents().values().stream().allMatch(item -> item == null || item.isNull());
     }
 }

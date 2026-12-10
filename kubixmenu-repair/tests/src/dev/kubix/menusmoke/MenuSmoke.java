@@ -16,6 +16,14 @@ public final class MenuSmoke extends PluginBase {
     private static long balance;
     private static int removedCount;
     private static boolean partialDelivery;
+    private static final com.google.common.collect.BiMap<Byte, Inventory> windowIndex = com.google.common.collect.HashBiMap.create();
+    private static org.powernukkitx.inventory.CraftingGridInventory craftingGrid;
+    private static org.powernukkitx.inventory.PlayerCursorInventory cursorInventory;
+    private static FakePlayer fixturePlayer;
+    public static class FakeHolder extends org.powernukkitx.network.process.PlayerSessionHolder {
+        public FakeHolder() { super(null, null); }
+        @Override public Player getPlayer() { return fixturePlayer; }
+    }
     private static final List<org.cloudburstmc.protocol.bedrock.packet.BedrockPacket> packets = new ArrayList<>();
     public long getBalance(UUID id) { return balance; }
     public boolean charge(UUID id, long amount) { balance -= amount; return true; }
@@ -50,7 +58,17 @@ public final class MenuSmoke extends PluginBase {
         @Override public int addWindow(Inventory inventory) { opened = inventory; return 7; }
         @Override public Optional<Inventory> getTopWindow() { return Optional.ofNullable(opened); }
         @Override public int getWindowId(Inventory inventory) { return inventory == opened ? 7 : -1; }
-        @Override public void removeWindow(Inventory inventory) { if (inventory == opened) opened = null; }
+        @Override public com.google.common.collect.BiMap<Byte, Inventory> getWindowIndex() { return MenuSmoke.windowIndex; }
+        @Override public Inventory getWindowById(int id) { return MenuSmoke.windowIndex.get((byte) id); }
+        @Override public int getInventoryWindowId() { return Integer.MIN_VALUE; }
+        @Override public void setClosingWindowId(int id) { }
+        @Override public org.powernukkitx.inventory.CraftingGridInventory getCraftingGrid() { return craftingGrid; }
+        @Override public org.powernukkitx.inventory.PlayerCursorInventory getCursorInventory() { return cursorInventory; }
+        @Override public int addWindow(Inventory inventory, Byte id) { MenuSmoke.windowIndex.put(id, inventory); return id; }
+        @Override public void removeWindow(Inventory inventory) {
+            if (inventory == opened) opened = null;
+            MenuSmoke.windowIndex.values().remove(inventory);
+        }
         @Override public void waitForAck(Runnable runnable) { closeAck = runnable; }
         @Override public void sendMessage(String msg) { /* messages are not a client/UI assertion */ }
     }
@@ -75,6 +93,10 @@ public final class MenuSmoke extends PluginBase {
         var unsafe = (sun.misc.Unsafe)f.get(null);
         var player = (FakePlayer) unsafe.allocateInstance(FakePlayer.class);
         player.spawned = true; // BaseInventory refuses to send contents to unspawned players
+        fixturePlayer = player;
+        craftingGrid = new org.powernukkitx.inventory.CraftingGridInventory(player);
+        cursorInventory = new org.powernukkitx.inventory.PlayerCursorInventory(player);
+        Inventory mainWindow = null;
         int totalItems = 0;
         for (Object menu : menus) {
             opened = null;
@@ -82,6 +104,7 @@ public final class MenuSmoke extends PluginBase {
             catch (InvocationTargetException ex) { throw new AssertionError("Opening " + source.invoke(menu), ex.getCause()); }
             if (opened == null) throw new AssertionError("Window not opened for " + source.invoke(menu));
             String menuSource = (String)source.invoke(menu);
+            if (menuSource.equals("menu.yml")) mainWindow = opened;
             if (menuSource.equals("menu.yml") || menuSource.equals("menus/donateshop.yml")) {
                 // Inspect the actual PNX FakeBlock packets; no real client receives them.
                 var inventoryClass = opened.getClass();
@@ -113,6 +136,36 @@ public final class MenuSmoke extends PluginBase {
             int n = ((List<?>)items.invoke(menu)).size(); totalItems += n;
             getLogger().info("MENU_SMOKE_OPENED " + source.invoke(menu) + " items=" + n + " slots=" + opened.getSize());
         }
+        // Reproduce handling of a client close for the permanent crafting window (-1).
+        opened = mainWindow;
+        windowIndex.clear(); windowIndex.put((byte)-1, craftingGrid);
+        var closePacket = new org.cloudburstmc.protocol.bedrock.packet.ContainerClosePacket();
+        closePacket.setContainerID((byte)-1);
+        closePacket.setContainerType(org.cloudburstmc.protocol.bedrock.data.inventory.ContainerType.INVENTORY);
+        var closeEvent = new org.powernukkitx.event.server.PacketReceiveEvent(player, closePacket);
+        packets.clear();
+        getServer().getPluginManager().callEvent(closeEvent);
+        if (!closeEvent.isCancelled() || opened != mainWindow) throw new AssertionError("-1 close reset active menu");
+        long acknowledgements = packets.stream().filter(p -> p instanceof org.cloudburstmc.protocol.bedrock.packet.ContainerClosePacket c && c.getContainerID() == -1 && !c.isServerInitiatedClose()).count();
+        if (acknowledgements != 1) throw new AssertionError("Missing -1 close acknowledgement");
+        // Never suppress the core's item-return behavior for a nonempty crafting grid.
+        craftingGrid.setItem(0, org.powernukkitx.item.Item.get("minecraft:stone"));
+        var occupied = new org.powernukkitx.event.server.PacketReceiveEvent(player, closePacket);
+        getServer().getPluginManager().callEvent(occupied);
+        if (occupied.isCancelled()) throw new AssertionError("Suppressed close with occupied crafting grid");
+        craftingGrid.clearAll();
+        // Closing the active window must still flow through the actual PNX handler.
+        windowIndex.put((byte)7, mainWindow);
+        var ownPacket = new org.cloudburstmc.protocol.bedrock.packet.ContainerClosePacket();
+        ownPacket.setContainerID((byte)7);
+        ownPacket.setContainerType(org.cloudburstmc.protocol.bedrock.data.inventory.ContainerType.CONTAINER);
+        var ownEvent = new org.powernukkitx.event.server.PacketReceiveEvent(player, ownPacket);
+        getServer().getPluginManager().callEvent(ownEvent);
+        if (ownEvent.isCancelled()) throw new AssertionError("Suppressed menu's own close");
+        var holder = (FakeHolder) unsafe.allocateInstance(FakeHolder.class);
+        new org.powernukkitx.network.process.handler.ContainerCloseHandler().handle(ownPacket, holder, getServer());
+        if (opened != null) throw new AssertionError("Menu's own close did not remove the window");
+        getLogger().info("MENU_SMOKE_CLOSE_MINUS_ONE_AND_OWN_ID_PASSED");
         // Exercise the real partial-delivery rollback branch using a fake points API
         // and inventory. No real currency or production plugin is involved.
         fakeInventory = (FakeInventory) unsafe.allocateInstance(FakeInventory.class);
