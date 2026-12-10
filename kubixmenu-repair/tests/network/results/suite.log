@@ -1,0 +1,150 @@
+2511 SPAWN
+2905 TEXT  §e%multiplayer.player.joined
+3012 COMMAND menu
+3139 CONTENT menu id=2 slots=27
+3188 CLOSE menu {"window_id":2,"window_type":"container","server":false}
+3262 CLOSE menu {"window_id":2,"window_type":"container","server":false}
+3271 CONTENT menu id=2 slots=27
+3462 OPEN_OK menu 27 id=2
+3463 CLIENT_CLOSE 2
+3467 CLOSE menu {"window_id":2,"window_type":"container","server":true}
+3467 CLOSE menu {"window_id":2,"window_type":"container","server":false}
+3486 CLOSE menu {"window_id":2,"window_type":"container","server":false}
+3813 COMMAND testmenu
+3946 CONTENT testmenu id=3 slots=27
+4018 CLOSE testmenu {"window_id":3,"window_type":"container","server":false}
+4057 CLOSE testmenu {"window_id":3,"window_type":"container","server":false}
+4065 CONTENT testmenu id=3 slots=27
+4258 OPEN_OK testmenu 27 id=3
+4258 CLIENT_CLOSE 3
+4261 CLOSE testmenu {"window_id":3,"window_type":"container","server":true}
+4261 CLOSE testmenu {"window_id":3,"window_type":"container","server":false}
+4279 CLOSE testmenu {"window_id":3,"window_type":"container","server":false}
+4609 COMMAND shop
+4748 CONTENT shop id=4 slots=54
+4787 CLOSE shop {"window_id":4,"window_type":"container","server":false}
+4840 CLOSE shop {"window_id":4,"window_type":"container","server":false}
+4849 CONTENT shop id=4 slots=54
+5041 OPEN_OK shop 54 id=4
+5041 CLIENT_CLOSE 4
+5053 CLOSE shop {"window_id":4,"window_type":"container","server":true}
+5053 CLOSE shop {"window_id":4,"window_type":"container","server":false}
+5070 CLOSE shop {"window_id":4,"window_type":"container","server":false}
+5392 COMMAND donatearmor
+5576 CONTENT donatearmor id=5 slots=54
+5614 CLOSE donatearmor {"window_id":5,"window_type":"container","server":false}
+5642 CLOSE donatearmor {"window_id":5,"window_type":"container","server":false}
+5651 CONTENT donatearmor id=5 slots=54
+5848 OPEN_OK donatearmor 54 id=5
+5848 CLIENT_CLOSE 5
+5850 CLOSE donatearmor {"window_id":5,"window_type":"container","server":true}
+5850 CLOSE donatearmor {"window_id":5,"window_type":"container","server":false}
+5880 CLOSE donatearmor {"window_id":5,"window_type":"container","server":false}
+6198 COMMAND donatebooks
+6343 CONTENT donatebooks id=6 slots=54
+6407 CLOSE donatebooks {"window_id":6,"window_type":"container","server":false}
+6449 CLOSE donatebooks {"window_id":6,"window_type":"container","server":false}
+6457 CONTENT donatebooks id=6 slots=54
+6649 OPEN_OK donatebooks 54 id=6
+6650 CLIENT_CLOSE 6
+6652 CLOSE donatebooks {"window_id":6,"window_type":"container","server":true}
+6653 CLOSE donatebooks {"window_id":6,"window_type":"container","server":false}
+6669 CLOSE donatebooks {"window_id":6,"window_type":"container","server":false}
+7001 COMMAND donateitems
+7143 CONTENT donateitems id=7 slots=54
+7187 CLOSE donateitems {"window_id":7,"window_type":"container","server":false}
+7243 CLOSE donateitems {"window_id":7,"window_type":"container","server":false}
+7250 CONTENT donateitems id=7 slots=54
+7450 OPEN_OK donateitems 54 id=7
+7450 CLIENT_CLOSE 7
+7474 CLOSE donateitems {"window_id":7,"window_type":"container","server":true}
+7474 CLOSE donateitems {"window_id":7,"window_type":"container","server":false}
+7548 CLOSE donateitems {"window_id":7,"window_type":"container","server":false}
+7800 COMMAND donatepotions
+7975 CONTENT donatepotions id=8 slots=54
+8012 CLOSE donatepotions {"window_id":8,"window_type":"container","server":false}
+8039 CLOSE donatepotions {"window_id":8,"window_type":"container","server":false}
+8047 CONTENT donatepotions id=8 slots=54
+8248 OPEN_OK donatepotions 54 id=8
+8248 CLIENT_CLOSE 8
+8254 CLOSE donatepotions {"window_id":8,"window_type":"container","server":true}
+8254 CLOSE donatepotions {"window_id":8,"window_type":"container","server":false}
+8270 CLOSE donatepotions {"window_id":8,"window_type":"container","server":false}
+8599 COMMAND donatespawners
+8742 CONTENT donatespawners id=9 slots=54
+8791 CLOSE donatespawners {"window_id":9,"window_type":"container","server":false}
+8837 CLOSE donatespawners {"window_id":9,"window_type":"container","server":false}
+8845 CONTENT donatespawners id=9 slots=54
+9046 OPEN_OK donatespawners 54 id=9
+9046 CLIENT_CLOSE 9
+9061 CLOSE donatespawners {"window_id":9,"window_type":"container","server":true}
+9061 CLOSE donatespawners {"window_id":9,"window_type":"container","server":false}
+9105 CLOSE donatespawners {"window_id":9,"window_type":"container","server":false}
+9396 COMMAND donatespheres
+9549 CONTENT donatespheres id=10 slots=54
+9607 CLOSE donatespheres {"window_id":10,"window_type":"container","server":false}
+9652 CLOSE donatespheres {"window_id":10,"window_type":"container","server":false}
+9664 CONTENT donatespheres id=10 slots=54
+9856 OPEN_OK donatespheres 54 id=10
+9856 CLIENT_CLOSE 10
+9859 CLOSE donatespheres {"window_id":10,"window_type":"container","server":true}
+9860 CLOSE donatespheres {"window_id":10,"window_type":"container","server":false}
+9936 CLOSE donatespheres {"window_id":10,"window_type":"container","server":false}
+10206 COMMAND donatetalismans
+10339 CONTENT donatetalismans id=11 slots=54
+10389 CLOSE donatetalismans {"window_id":11,"window_type":"container","server":false}
+10449 CLOSE donatetalismans {"window_id":11,"window_type":"container","server":false}
+10457 CONTENT donatetalismans id=11 slots=54
+10650 OPEN_OK donatetalismans 54 id=11
+10650 CLIENT_CLOSE 11
+10654 CLOSE donatetalismans {"window_id":11,"window_type":"container","server":true}
+10654 CLOSE donatetalismans {"window_id":11,"window_type":"container","server":false}
+10671 CLOSE donatetalismans {"window_id":11,"window_type":"container","server":false}
+11001 COMMAND donatetools
+11139 CONTENT donatetools id=12 slots=54
+11187 CLOSE donatetools {"window_id":12,"window_type":"container","server":false}
+11237 CLOSE donatetools {"window_id":12,"window_type":"container","server":false}
+11247 CONTENT donatetools id=12 slots=54
+11438 OPEN_OK donatetools 54 id=12
+11439 CLIENT_CLOSE 12
+11443 CLOSE donatetools {"window_id":12,"window_type":"container","server":true}
+11443 CLOSE donatetools {"window_id":12,"window_type":"container","server":false}
+11460 CLOSE donatetools {"window_id":12,"window_type":"container","server":false}
+11791 COMMAND donatevaluable
+11939 CONTENT donatevaluable id=13 slots=54
+11992 CLOSE donatevaluable {"window_id":13,"window_type":"container","server":false}
+12048 CLOSE donatevaluable {"window_id":13,"window_type":"container","server":false}
+12058 CONTENT donatevaluable id=13 slots=54
+12258 OPEN_OK donatevaluable 54 id=13
+12258 CLIENT_CLOSE 13
+12261 CLOSE donatevaluable {"window_id":13,"window_type":"container","server":true}
+12261 CLOSE donatevaluable {"window_id":13,"window_type":"container","server":false}
+12277 CLOSE donatevaluable {"window_id":13,"window_type":"container","server":false}
+12610 COMMAND donateweapons
+12739 CONTENT donateweapons id=14 slots=54
+12794 CLOSE donateweapons {"window_id":14,"window_type":"container","server":false}
+12837 CLOSE donateweapons {"window_id":14,"window_type":"container","server":false}
+12845 CONTENT donateweapons id=14 slots=54
+13040 OPEN_OK donateweapons 54 id=14
+13040 CLIENT_CLOSE 14
+13062 CLOSE donateweapons {"window_id":14,"window_type":"container","server":true}
+13062 CLOSE donateweapons {"window_id":14,"window_type":"container","server":false}
+13078 CLOSE donateweapons {"window_id":14,"window_type":"container","server":false}
+13390 COMMAND donatearmor
+13547 CONTENT pending-purchase id=15 slots=54
+13555 CLICK pending-purchase id=15 slot=12 item=350 stack=35231
+13572 STACK_RESPONSE pending-purchase {"responses":[{"status":"error","request_id":-1,"containers":[]}]}
+13592 CLOSE pending-purchase {"window_id":15,"window_type":"container","server":false}
+13643 CLOSE pending-purchase {"window_id":15,"window_type":"container","server":false}
+13688 CLOSE pending-purchase {"window_id":15,"window_type":"container","server":false}
+13708 PENDING_CLICK_DONE
+13712 CONTENT confirmed-purchase id=15 slots=54
+14008 CLICK confirmed-purchase id=15 slot=12 item=350 stack=35231
+14019 TEXT confirmed-purchase §aПокупка «§bАлмазный шлем ×1§a» завершена. Списано 299 «Осколки».
+14020 STACK_RESPONSE confirmed-purchase {"responses":[{"status":"error","request_id":-2,"containers":[]}]}
+14420 CLIENT_CLOSE 15
+14423 CLOSE confirmed-purchase {"window_id":15,"window_type":"container","server":true}
+14423 CLOSE confirmed-purchase {"window_id":15,"window_type":"container","server":false}
+14440 CLOSE confirmed-purchase {"window_id":15,"window_type":"container","server":false}
+14771 ALL_SCENARIOS_COMPLETE {"menus":13,"retries":43,"responses":2}
+Server closed connection: closed

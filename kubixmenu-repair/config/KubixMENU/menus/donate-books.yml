@@ -1,0 +1,111 @@
+menu_title: '&c[✦] &6Чародейские книги'
+open_command: donatebooks
+register_command: true
+size: 54
+items:
+  Красная рамка:
+    slots: [0, 1, 2, 3, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53]
+    material: RED_STAINED_GLASS_PANE
+    display_name: ' '
+  Оранжевая рамка:
+    slots: [25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+    material: ORANGE_STAINED_GLASS_PANE
+    display_name: ' '
+  Назад:
+    slots: [4]
+    material: ARROW
+    display_name: '&c← &6Разделы магазина'
+    lore: ['&7Вернуться в каталог.']
+    click_commands: ['[player] shop']
+  Защита V:
+    slots: [10]
+    material: ENCHANTED_BOOK
+    display_name: '&dКнига: Защита V'
+    price: 699
+    lore: ['&7Зачарование брони: Защита V.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {protection: 5}
+  Острота VII:
+    slots: [11]
+    material: ENCHANTED_BOOK
+    display_name: '&cКнига: Острота VII'
+    price: 899
+    lore: ['&7Зачарование оружия: Острота VII.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {sharpness: 7}
+  Эффективность VII:
+    slots: [12]
+    material: ENCHANTED_BOOK
+    display_name: '&eКнига: Эффективность VII'
+    price: 799
+    lore: ['&7Зачарование инструментов: Эффективность VII.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {efficiency: 7}
+  Удача V:
+    slots: [13]
+    material: ENCHANTED_BOOK
+    display_name: '&6Книга: Удача V'
+    price: 699
+    lore: ['&7Зачарование кирок: Удача V.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {fortune: 5}
+  Прочность V:
+    slots: [14]
+    material: ENCHANTED_BOOK
+    display_name: '&bКнига: Прочность V'
+    price: 499
+    lore: ['&7Зачарование брони и инструментов: Прочность V.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {unbreaking: 5}
+  Починка:
+    slots: [15]
+    material: ENCHANTED_BOOK
+    display_name: '&aКнига: Починка'
+    price: 399
+    lore: ['&7Починка предмета за опыт.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {mending: 1}
+  Сила V:
+    slots: [16]
+    material: ENCHANTED_BOOK
+    display_name: '&6Книга: Сила V'
+    price: 499
+    lore: ['&7Зачарование лука: Сила V.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {power: 5}
+  Неразрушимость:
+    slots: [19]
+    material: ENCHANTED_BOOK
+    display_name: '&7Книга: Неразрушимость'
+    price: 249
+    lore: ['&7Снижает расход прочности.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {unbreaking: 3}
+  Падение V:
+    slots: [20]
+    material: ENCHANTED_BOOK
+    display_name: '&bКнига: Лёгкое падение V'
+    price: 449
+    lore: ['&7Зачарование ботинок: Защита от падения V.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {feather_falling: 5}
+  Быстрая перезарядка III:
+    slots: [21]
+    material: ENCHANTED_BOOK
+    display_name: '&7Книга: Быстрая перезарядка III'
+    price: 299
+    lore: ['&7Зачарование арбалета: Быстрая перезарядка III.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {quick_charge: 3}
+  Пронзатель IV:
+    slots: [22]
+    material: ENCHANTED_BOOK
+    display_name: '&7Книга: Пронзатель IV'
+    price: 299
+    lore: ['&7Зачарование арбалета: Пронзатель IV.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {piercing: 4}
+  Огнеупорность V:
+    slots: [23]
+    material: ENCHANTED_BOOK
+    display_name: '&cКнига: Огнеупорность V'
+    price: 399
+    lore: ['&7Зачарование брони: Огнеупорность V.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {fire_protection: 5}
+  Яд III:
+    slots: [24]
+    material: ENCHANTED_BOOK
+    display_name: '&2Книга: Яд III'
+    price: 899
+    lore: ['&7Книга кастомного зачарования.', '&7Положите книгу в левую руку, а оружие — в основную, затем нажмите ПКМ.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: custom_enchant_book
+    custom_enchantments: {poison: 3}

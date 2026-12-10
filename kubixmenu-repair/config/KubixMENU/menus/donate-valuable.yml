@@ -1,0 +1,71 @@
+menu_title: '&c[✦] &6Ценные предметы'
+open_command: donatevaluable
+register_command: true
+size: 54
+items:
+  Красная рамка:
+    slots: [0, 1, 2, 3, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53]
+    material: RED_STAINED_GLASS_PANE
+    display_name: ' '
+  Оранжевая рамка:
+    slots: [20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+    material: ORANGE_STAINED_GLASS_PANE
+    display_name: ' '
+  Назад:
+    slots: [4]
+    material: ARROW
+    display_name: '&c← &6Разделы магазина'
+    lore: ['&7Вернуться в каталог.']
+    click_commands: ['[player] shop']
+  Алмаз ×8:
+    slots: [10]
+    material: DIAMOND
+    amount: 8
+    display_name: '&bАлмазы ×8'
+    price: 399
+    lore: ['&7Ценный ресурс.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+  Изумруд ×8:
+    slots: [11]
+    material: EMERALD
+    amount: 8
+    display_name: '&aИзумруды ×8'
+    price: 299
+    lore: ['&7Для торговли и крафта.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+  Незеритовый слиток:
+    slots: [12]
+    material: NETHERITE_INGOT
+    display_name: '&5Незеритовый слиток ×1'
+    price: 899
+    lore: ['&7Редкий компонент.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+  Древний обломок ×4:
+    slots: [13]
+    material: ANCIENT_DEBRIS
+    amount: 4
+    display_name: '&5Древние обломки ×4'
+    price: 649
+    lore: ['&7Для создания незерита.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+  Золотой блок ×8:
+    slots: [14]
+    material: GOLD_BLOCK
+    amount: 8
+    display_name: '&6Золотые блоки ×8'
+    price: 349
+    lore: ['&7Слитки в компактной форме.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+  Пчелиное гнездо:
+    slots: [15]
+    material: BEE_NEST
+    display_name: '&6Пчелиное гнездо ×1'
+    price: 299
+    lore: ['&7Для пчёл и мёда.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+  Маяк:
+    slots: [16]
+    material: BEACON
+    display_name: '&bМаяк ×1'
+    price: 799
+    lore: ['&7Сильные эффекты рядом с маяком.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+  Шалкеровый ящик:
+    slots: [19]
+    material: SHULKER_BOX
+    display_name: '&dШалкеровый ящик ×1'
+    price: 499
+    lore: ['&7Переносное хранилище.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']

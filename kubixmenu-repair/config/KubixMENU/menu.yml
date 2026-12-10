@@ -1,0 +1,134 @@
+menu_title: '&8[ &aKubix &8] &fНавигация'
+menu_config_version: 3
+open_command: menu
+register_command: true
+size: 27
+items:
+  Темная рамка:
+    slots: [0, 1, 2, 3, 5, 6, 7, 8, 9, 17, 18, 26]
+    material: BLACK_STAINED_GLASS_PANE
+    display_name: ' '
+  Акценты:
+    slots: [20, 22, 24]
+    material: PURPLE_STAINED_GLASS_PANE
+    display_name: ' '
+  Профиль игрока:
+    slots: [4]
+    material: PAPER
+    display_name: '&a%player_name% &8• &fKubix'
+    lore:
+      - ''
+      - '&7Ваш игровой профиль'
+      - '&8Баланс: &f%vault_eco_balance_formatted%'
+      - '&8Убийства: &f%statistic_player_kills%'
+      - '&8Смерти: &f%statistic_deaths%'
+      - '&8Осколки: &b%playerpoints_points%'
+  Магазин:
+    slots: [10]
+    material: BOOKSHELF
+    display_name: '&aМагазин Kubix'
+    lore:
+      - '&7Броня, предметы, оружие и инструменты.'
+      - '&8Оплата — Осколками.'
+      - ''
+      - '&aНажмите, чтобы открыть.'
+    click_commands:
+      - '[sound] ITEM_BOOK_PAGE_TURN'
+      - '[player] shop'
+  Аукцион:
+    slots: [11]
+    material: ANVIL
+    display_name: '&6Аукцион игроков'
+    lore:
+      - '&7Выставляйте и находите товары.'
+      - ''
+      - '&eНажмите, чтобы открыть.'
+    click_commands:
+      - '[sound] ITEM_BOOK_PAGE_TURN'
+      - '[player] auc'
+      - '[close]'
+  Телепорты:
+    slots: [12]
+    material: LODESTONE
+    display_name: '&bМир Kubix'
+    lore:
+      - '&7Выберите точку для путешествия.'
+      - ''
+      - '&bНажмите, чтобы открыть.'
+    click_commands:
+      - '[sound] ITEM_BOOK_PAGE_TURN'
+      - '[player] warps'
+      - '[close]'
+  Привилегии:
+    slots: [14]
+    material: BEACON
+    display_name: '&dПривилегии'
+    lore:
+      - '&7Поддержите сервер и откройте возможности.'
+      - ''
+      - '&dНажмите, чтобы узнать.'
+    click_commands:
+      - '[sound] ITEM_BOOK_PAGE_TURN'
+      - '[player] donate'
+      - '[close]'
+  Кланы:
+    slots: [15]
+    material: CAMPFIRE
+    display_name: '&cКланы'
+    lore:
+      - '&7Создайте команду и играйте вместе.'
+      - ''
+      - '&cНажмите, чтобы открыть.'
+    click_commands:
+      - '[sound] ITEM_BOOK_PAGE_TURN'
+      - '[player] clan'
+      - '[close]'
+  Кастомизация:
+    slots: [16]
+    material: FIREWORK_STAR
+    display_name: '&eКастомизация'
+    lore:
+      - '&7Настройте свой стиль на сервере.'
+      - ''
+      - '&eНажмите, чтобы открыть.'
+    click_commands:
+      - '[sound] ITEM_BOOK_PAGE_TURN'
+      - '[player] customize'
+      - '[close]'
+  Скупщик:
+    slots: [19]
+    material: HOPPER
+    display_name: '&6Скупщик предметов'
+    lore:
+      - '&7Продайте ненужные вещи.'
+      - ''
+      - '&6Нажмите, чтобы открыть.'
+    click_commands:
+      - '[sound] ITEM_BOOK_PAGE_TURN'
+      - '[player] buyer'
+      - '[close]'
+  Наборы:
+    slots: [21]
+    material: SHULKER_BOX
+    display_name: '&bНаборы'
+    lore:
+      - '&7Посмотрите доступные игровые наборы.'
+      - ''
+      - '&bНажмите, чтобы открыть.'
+    click_commands:
+      - '[sound] ITEM_BOOK_PAGE_TURN'
+      - '[player] kit'
+      - '[close]'
+  О каталоге:
+    slots: [23]
+    material: BOOK
+    display_name: '&eКаталог магазина'
+    lore:
+      - '&7Покупки доступны в меню /shop.'
+      - '&7Оплата списывается с баланса Осколков.'
+  Закрыть:
+    slots: [25]
+    material: BARRIER
+    display_name: '&cЗакрыть меню'
+    click_commands:
+      - '[close]'

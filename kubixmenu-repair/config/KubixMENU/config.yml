@@ -1,0 +1,7 @@
+custom-menu-icons: true
+debug-logging: false
+shop-enabled: true
+# auto: size 27 uses entity; size 54 uses a deferred client-only double chest.
+# entity: force an entity-backed window (Bedrock clients may show only 27 slots).
+# double-chest: force a client-only fake double chest and 54 slots.
+menu-container-mode: auto

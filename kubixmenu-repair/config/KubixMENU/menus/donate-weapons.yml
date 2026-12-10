@@ -1,0 +1,86 @@
+menu_title: '&c[✦] &6Оружейный отдел'
+open_command: donateweapons
+register_command: true
+size: 54
+items:
+  Верхняя рамка:
+    slots: [0, 1, 2, 3, 5, 6, 7, 8]
+    material: RED_STAINED_GLASS_PANE
+    display_name: ' '
+  Боковая рамка:
+    slots: [9, 17, 18, 26, 27, 35, 36, 44]
+    material: RED_STAINED_GLASS_PANE
+    display_name: ' '
+  Нижняя рамка:
+    slots: [45, 46, 47, 48, 49, 50, 51, 52, 53]
+    material: RED_STAINED_GLASS_PANE
+    display_name: ' '
+  Оранжевая рамка:
+    slots: [11, 13, 15, 19, 21, 23, 25, 28, 29, 30, 31, 32, 33, 37, 38, 39, 40, 41, 42, 43]
+    material: ORANGE_STAINED_GLASS_PANE
+    display_name: ' '
+  Назад:
+    slots: [4]
+    material: ARROW
+    display_name: '&c← &6Разделы магазина'
+    lore: ['&7Вернуться в каталог.']
+    click_commands: ['[player] shop']
+  Железный меч:
+    slots: [10]
+    material: IRON_SWORD
+    display_name: '&fЖелезный меч ×1'
+    price: 99
+    lore: ['&7Простой и надёжный клинок.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+  Алмазный меч:
+    slots: [12]
+    material: DIAMOND_SWORD
+    display_name: '&bАлмазный меч ×1'
+    price: 299
+    lore: ['&7Острота V, Добыча III, Прочность III.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {sharpness: 5, looting: 3, unbreaking: 3}
+  Незеритовый меч:
+    slots: [14]
+    material: NETHERITE_SWORD
+    display_name: '&5Незеритовый меч ×1'
+    price: 699
+    lore: ['&7Острота V, Заговор огня II, Добыча III.', '&7Прочность III, Починка.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {sharpness: 5, fire_aspect: 2, looting: 3, unbreaking: 3, mending: 1}
+  Топ-незеритовый меч:
+    slots: [16]
+    material: NETHERITE_SWORD
+    display_name: '&cТоп-незеритовый меч ×1'
+    price: 1299
+    lore: ['&7Острота VII, Отдача II, Добыча IV.', '&6Вампиризм II, Яд III, Детекция III, Окисление II.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {sharpness: 7, knockback: 2, fire_aspect: 2, looting: 4, unbreaking: 5, mending: 1}
+    custom_enchantments: {vampirism: 2, poison: 3, detection: 3, oxidation: 2}
+  Лук Снайпера:
+    slots: [20]
+    material: BOW
+    display_name: '&6Лук Снайпера ×1'
+    price: 499
+    lore: ['&7Сила V, Откидывание II, Воспламенение.', '&6Снайпер II, Подрывник I.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {power: 5, punch: 2, flame: 1, infinity: 1, unbreaking: 3}
+    custom_enchantments: {sniper: 2, demolisher: 1}
+  Арбалет:
+    slots: [22]
+    material: CROSSBOW
+    display_name: '&7Арбалет ×1'
+    price: 399
+    lore: ['&7Быстрая перезарядка III, Пронзатель IV.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {quick_charge: 3, piercing: 4, unbreaking: 3}
+  Трезубец Возвращения:
+    slots: [24]
+    material: TRIDENT
+    display_name: '&bТрезубец Возвращения ×1'
+    price: 999
+    lore: ['&7Пронзатель V, Прочность III, Починка.', '&6Возвращение I, Притяжение II, Ступор III.', '&7После попадания вернётся через 1 секунду.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {impaling: 5, unbreaking: 3, mending: 1}
+    custom_enchantments: {returning: 1, attraction: 2, stun: 3, demolisher: 1}
+  Булава Ступора:
+    slots: [34]
+    material: MACE
+    display_name: '&dБулава Ступора ×1'
+    price: 1499
+    lore: ['&7Плотность V, Прорыв IV.', '&6Ступор III.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {density: 5, breach: 4, unbreaking: 3}
+    custom_enchantments: {stun: 3}
