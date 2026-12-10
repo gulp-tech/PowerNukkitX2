@@ -1,0 +1,139 @@
+menu_title: '&cДонат Магазин'
+open_command: shop
+open_aliases: [donateshop]
+register_command: true
+size: 54
+items:
+  Красная рамка сверху:
+    slots: [0, 1, 2, 3, 5, 6, 7, 8]
+    material: RED_STAINED_GLASS_PANE
+    display_name: ' '
+  Боковая рамка:
+    slots: [9, 17, 18, 26, 27, 35, 36, 44]
+    material: RED_STAINED_GLASS_PANE
+    display_name: ' '
+  Нижняя рамка:
+    slots: [45, 46, 47, 48, 49, 50, 51, 52, 53]
+    material: RED_STAINED_GLASS_PANE
+    display_name: ' '
+  Оранжевая рамка:
+    slots: [10, 11, 15, 16, 19, 25, 28, 29, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+    material: ORANGE_STAINED_GLASS_PANE
+    display_name: ' '
+  Назад:
+    slots: [4]
+    material: ARROW
+    display_name: '&c← &6Назад'
+    lore:
+      - '&7Вернуться в главное меню.'
+    click_commands:
+      - '[sound] ITEM_BOOK_PAGE_TURN'
+      - '[player] menu'
+  Оружейный отдел:
+    slots: [12]
+    material: NETHERITE_SWORD
+    display_name: '&6Оружейный отдел'
+    lore:
+      - '&7Мечи, луки, трезубцы и булава.'
+      - '&aНажмите, чтобы открыть.'
+    click_commands:
+      - '[sound] ITEM_BOOK_PAGE_TURN'
+      - '[player] donateweapons'
+  Броневой отдел:
+    slots: [13]
+    material: NETHERITE_CHESTPLATE
+    display_name: '&6Броневой отдел'
+    lore:
+      - '&7Алмазные и незеритовые комплекты.'
+      - '&aНажмите, чтобы открыть.'
+    click_commands:
+      - '[sound] ITEM_BOOK_PAGE_TURN'
+      - '[player] donatearmor'
+  Инструментальный отдел:
+    slots: [14]
+    material: NETHERITE_PICKAXE
+    display_name: '&6Инструментальный отдел'
+    lore:
+      - '&7Кирки, топоры, лопаты и мотыги.'
+      - '&aНажмите, чтобы открыть.'
+    click_commands:
+      - '[sound] ITEM_BOOK_PAGE_TURN'
+      - '[player] donatetools'
+  Сферы:
+    slots: [20]
+    material: AMETHYST_SHARD
+    display_name: '&6Сферы'
+    lore:
+      - '&7Бонусы и проклятие утраты.'
+      - '&aНажмите, чтобы открыть.'
+    click_commands:
+      - '[sound] ITEM_BOOK_PAGE_TURN'
+      - '[player] donatespheres'
+  Чародейские книги:
+    slots: [21]
+    material: ENCHANTED_BOOK
+    display_name: '&6Чародейские книги'
+    lore:
+      - '&7Ванильные зачарования и Защита V.'
+      - '&aНажмите, чтобы открыть.'
+    click_commands:
+      - '[sound] ITEM_BOOK_PAGE_TURN'
+      - '[player] donatebooks'
+  Талисманы:
+    slots: [22]
+    material: TOTEM_OF_UNDYING
+    display_name: '&6Талисманы'
+    lore:
+      - '&7Характеристики действуют в левой руке.'
+      - '&aНажмите, чтобы открыть.'
+    click_commands:
+      - '[sound] ITEM_BOOK_PAGE_TURN'
+      - '[player] donatetalismans'
+  Кастомные зелья:
+    slots: [23]
+    material: POTION
+    display_name: '&6Кастомные зелья'
+    lore:
+      - '&7Зелья для подготовки к бою.'
+      - '&aНажмите, чтобы открыть.'
+    click_commands:
+      - '[sound] ITEM_BOOK_PAGE_TURN'
+      - '[player] donatepotions'
+  Ценные предметы:
+    slots: [24]
+    material: TNT
+    display_name: '&6Ценные предметы'
+    lore:
+      - '&7Редкие ресурсы и полезные вещи.'
+      - '&aНажмите, чтобы открыть.'
+    click_commands:
+      - '[sound] ITEM_BOOK_PAGE_TURN'
+      - '[player] donatevaluable'
+  Полезные предметы:
+    slots: [30]
+    material: GOLDEN_APPLE
+    display_name: '&6Полезные предметы'
+    lore:
+      - '&7Расходники для приключений.'
+      - '&aНажмите, чтобы открыть.'
+    click_commands:
+      - '[sound] ITEM_BOOK_PAGE_TURN'
+      - '[player] donateitems'
+  Яйца и спавнеры:
+    slots: [31]
+    material: SPAWNER
+    display_name: '&6Яйца и спавнеры'
+    lore:
+      - '&7Яйца призыва и спавнеры мобов.'
+      - '&aНажмите, чтобы открыть.'
+    click_commands:
+      - '[sound] ITEM_BOOK_PAGE_TURN'
+      - '[player] donatespawners'
+  О магазине:
+    slots: [32]
+    material: PAPER
+    display_name: '&eПокупки за Осколки'
+    lore:
+      - '&7Нажмите на товар, чтобы купить его.'
+      - '&7Цена и баланс показаны в подсказке.'
+      - '&7Освободите место в инвентаре перед покупкой.'

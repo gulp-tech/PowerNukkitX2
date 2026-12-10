@@ -1,0 +1,104 @@
+menu_title: '&c[✦] &6Инструментальный отдел'
+open_command: donatetools
+register_command: true
+size: 54
+items:
+  Верхняя рамка:
+    slots: [0, 1, 2, 3, 5, 6, 7, 8]
+    material: RED_STAINED_GLASS_PANE
+    display_name: ' '
+  Боковая рамка:
+    slots: [9, 17, 18, 26, 27, 35, 36, 44]
+    material: RED_STAINED_GLASS_PANE
+    display_name: ' '
+  Нижняя рамка:
+    slots: [45, 46, 47, 48, 49, 50, 51, 52, 53]
+    material: RED_STAINED_GLASS_PANE
+    display_name: ' '
+  Оранжевая рамка:
+    slots: [16, 19, 20, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+    material: ORANGE_STAINED_GLASS_PANE
+    display_name: ' '
+  Назад:
+    slots: [4]
+    material: ARROW
+    display_name: '&c← &6Разделы магазина'
+    lore: ['&7Вернуться в каталог.']
+    click_commands: ['[player] shop']
+  Кирка Феникса:
+    slots: [11]
+    material: NETHERITE_PICKAXE
+    display_name: '&6Кирка Феникса ×1'
+    price: 499
+    lore: ['&7Неразрушимость V, Эффективность X, Починка.', '&6Бульдозер II, Авто-плавка I, Опытный III, Пингер I, Магнит I.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {unbreaking: 5, efficiency: 10, mending: 1}
+    custom_enchantments: {bulldozer: 2, auto_smelt: 1, experienced: 3, pinger: 1, magnet: 1}
+  Кирка Сатаны:
+    slots: [12]
+    material: DIAMOND_PICKAXE
+    display_name: '&cКирка Сатаны ×1'
+    price: 249
+    lore: ['&7Удача II, Неразрушимость IV, Эффективность VII.', '&6Авто-плавка I, Магнит I.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {fortune: 2, unbreaking: 4, efficiency: 7, mending: 1}
+    custom_enchantments: {auto_smelt: 1, magnet: 1}
+  Кирка Шахтёра:
+    slots: [13]
+    material: NETHERITE_PICKAXE
+    display_name: '&bКирка Шахтёра ×1'
+    price: 1499
+    lore: ['&7Удача V, Неразрушимость X, Эффективность X, Починка.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {fortune: 5, unbreaking: 10, efficiency: 10, mending: 1}
+  Топ-кирка:
+    slots: [14]
+    material: DIAMOND_PICKAXE
+    display_name: '&eТоп-кирка ×1'
+    price: 149
+    lore: ['&7Шёлковое касание, Неразрушимость III, Эффективность VII.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {silk_touch: 1, unbreaking: 3, efficiency: 7}
+  Божье касание:
+    slots: [15]
+    material: GOLDEN_PICKAXE
+    display_name: '&6Божье касание ×1'
+    price: 99
+    lore: ['&7Однократно добывает только спавнеры.', '&7Тип моба сохраняется; другие блоки не ломает.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: god_touch_pickaxe
+  Мощный удар:
+    slots: [10]
+    material: NETHERITE_PICKAXE
+    display_name: '&cМощный удар ×1'
+    price: 99
+    lore: ['&7Однократно ломает бедрок при клике по нему.', '&7Другие блоки кирка не ломает.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: bedrock_pickaxe
+  Топ-топор:
+    slots: [21]
+    material: NETHERITE_AXE
+    display_name: '&eТоп-топор ×1'
+    price: 169
+    lore: ['&7Удача III, Прочность III, Эффективность X.', '&6Магнит I, Пингер I, Опытный III, Дровосек II.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {fortune: 3, unbreaking: 3, efficiency: 10}
+    custom_enchantments: {magnet: 1, pinger: 1, experienced: 3, lumberjack: 2}
+  Топ-лопата:
+    slots: [22]
+    material: NETHERITE_SHOVEL
+    display_name: '&eТоп-лопата ×1'
+    price: 169
+    lore: ['&7Удача III, Прочность III, Эффективность X.', '&6Авто-плавка I, Магнит I, Бульдозер II, Пингер I, Опытный III.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {fortune: 3, unbreaking: 3, efficiency: 10}
+    custom_enchantments: {auto_smelt: 1, magnet: 1, bulldozer: 2, pinger: 1, experienced: 3}
+  Топ-мотыга:
+    slots: [23]
+    material: NETHERITE_HOE
+    display_name: '&eТоп-мотыга ×1'
+    price: 169
+    lore: ['&7Удача III, Прочность III, Эффективность X.', '&6Магнит I, Пингер I, Опытный III.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {fortune: 3, unbreaking: 3, efficiency: 10}
+    custom_enchantments: {magnet: 1, pinger: 1, experienced: 3}
+  Мега-Бульдозер:
+    slots: [24]
+    material: NETHERITE_PICKAXE
+    display_name: '&cМега-Бульдозер ×1'
+    price: 2499
+    lore: ['&7Копает область 9×9×5.', '&7Не разрушает спавнеры, сундуки и бедрок.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {unbreaking: 10, efficiency: 10, mending: 1}
+    custom_enchantments: {mega_bulldozer: 1}
+    special_item: mega_bulldozer_pickaxe
