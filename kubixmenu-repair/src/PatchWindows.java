@@ -32,6 +32,7 @@ public final class PatchWindows {
                         String className = src.getName();
                         reader.accept(new ClassVisitor(Opcodes.ASM9, writer) {
                             @Override public MethodVisitor visitMethod(int a, String name, String d, String s, String[] e) {
+                                final String enclosingName = name;
                                 return new MethodVisitor(Opcodes.ASM9, super.visitMethod(a, name, d, s, e)) {
                                     @Override public void visitCode() {
                                         super.visitCode();
@@ -67,6 +68,25 @@ public final class PatchWindows {
                                         super.visitTypeInsn(op, type);
                                     }
                                     @Override public void visitMethodInsn(int op, String owner, String name, String desc, boolean itf) {
+                                        if (className.equals(PKG + "DoubleChestMenuInventory.class")
+                                                && enclosingName.equals("openAfterFakeChestSpawn")
+                                                && op == Opcodes.INVOKEVIRTUAL && owner.equals("org/powernukkitx/Player")
+                                                && name.equals("sendPacket") && desc.equals("(Lorg/cloudburstmc/protocol/bedrock/packet/BedrockPacket;)V")) {
+                                            counts.merge("double dispatch", 1, Integer::sum);
+                                            super.visitVarInsn(Opcodes.ALOAD, 0);
+                                            super.visitVarInsn(Opcodes.ALOAD, 0);
+                                            super.visitFieldInsn(Opcodes.GETFIELD, PKG + "DoubleChestMenuInventory", "plugin", "Lorg/powernukkitx/plugin/PluginBase;");
+                                            super.visitMethodInsn(Opcodes.INVOKESTATIC, PKG + "MenuOpenDispatcher", "start",
+                                                    "(Lorg/powernukkitx/Player;Lorg/cloudburstmc/protocol/bedrock/packet/BedrockPacket;Lorg/powernukkitx/inventory/fake/FakeInventory;Lorg/powernukkitx/plugin/PluginBase;)V", false);
+                                            return;
+                                        }
+                                        if (className.equals(PKG + "KubixMenuPlugin.class") && enclosingName.equals("openMenu")
+                                                && owner.equals("org/powernukkitx/inventory/fake/FakeInventory")
+                                                && name.equals("setItemHandler") && desc.equals("(ILorg/powernukkitx/inventory/fake/ItemHandler;)V")) {
+                                            counts.merge("guard item handler", 1, Integer::sum);
+                                            super.visitMethodInsn(Opcodes.INVOKESTATIC, PKG + "MenuOpenDispatcher", "guard",
+                                                    "(Lorg/powernukkitx/inventory/fake/ItemHandler;)Lorg/powernukkitx/inventory/fake/ItemHandler;", false);
+                                        }
                                         String to = op == Opcodes.INVOKESPECIAL && name.equals("<init>") ? REPLACE.get(owner) : null;
                                         if (to != null) { counts.merge("init " + owner, 1, Integer::sum); owner = to; }
                                         super.visitMethodInsn(op, owner, name, desc, itf);
@@ -85,7 +105,9 @@ public final class PatchWindows {
                     throw new IllegalStateException("Unexpected count: " + prefix + old + " = " + counts.getOrDefault(prefix + old, 0));
             if (counts.getOrDefault("mode label", 0) != 1) throw new IllegalStateException("Unexpected mode label count");
             if (counts.getOrDefault("trace install", 0) != 1) throw new IllegalStateException("Unexpected trace install count");
-            for (String name : List.of("SingleChestMenuInventory", "SafeSingleChest", "SafeDoubleChest", "MenuTrace", "MenuPacketTrace", "FakeChestOwnership", "FakeChestOwnership$Owner")) {
+            if (counts.getOrDefault("guard item handler", 0) != 1) throw new IllegalStateException("Unexpected guarded handler count");
+            if (counts.getOrDefault("double dispatch", 0) != 1) throw new IllegalStateException("Unexpected double dispatch count");
+            for (String name : List.of("SingleChestMenuInventory", "SafeSingleChest", "SafeDoubleChest", "MenuTrace", "MenuPacketTrace", "MenuOpenDispatcher", "MenuOpenDispatcher$State", "FakeChestOwnership", "FakeChestOwnership$Owner")) {
                 String path = PKG + name + ".class";
                 if (jar.getEntry(path) != null) throw new IllegalStateException("Entry exists: " + path);
                 JarEntry dst = new JarEntry(path); dst.setTime(0L);

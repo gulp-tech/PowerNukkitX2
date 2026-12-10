@@ -44,7 +44,7 @@ final class SingleChestMenuInventory extends FakeInventory implements KubixMenuI
         packet.setContainerID((byte)player.getWindowId(this));
         packet.setContainerType(getType());
         packet.setPosition(Vector3i.from(position.getFloorX(), position.getFloorY(), position.getFloorZ()));
-        player.sendPacket(packet);
+        MenuOpenDispatcher.start(player, packet, this, plugin);
         getViewers().add(player);
         sendContents(player);
     }

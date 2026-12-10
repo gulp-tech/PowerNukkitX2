@@ -27,6 +27,7 @@ final class MenuTrace {
                 + " top=" + (top == null ? "none" : top.getClass().getSimpleName()) + " id=" + id);
     }
     static void received(PacketReceiveEvent event) {
+        MenuOpenDispatcher.received(event);
         if (!(event.getPacket() instanceof ContainerClosePacket packet)) return;
         Player player = event.getPlayer();
         if (player == null || !(player.getTopWindow().orElse(null) instanceof KubixMenuInventory)) return;
@@ -34,7 +35,5 @@ final class MenuTrace {
         window(player, "client close t=" + System.currentTimeMillis() + " id=" + packet.getContainerID() + " type=" + packet.getContainerType()
                 + " inventoryOpen=" + player.isInventoryOpen() + " inventoryId=" + player.getInventoryWindowId()
                 + " referenced=" + (referenced == null ? "none" : referenced.getClass().getSimpleName()));
-        // Never suppress -1: the real client also sends it when it rejects our window.
-        // Keeping that window open indefinitely leaves a ghost fake block.
     }
 }

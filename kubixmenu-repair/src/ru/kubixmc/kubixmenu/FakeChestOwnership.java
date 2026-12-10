@@ -16,6 +16,10 @@ import org.powernukkitx.math.Vector3;
 final class FakeChestOwnership {
     private record Owner(WeakReference<Object> token, WeakReference<Level> level) { }
     private static final Map<Player, Map<Vector3i, Owner>> OWNERS = new WeakHashMap<>();
+    private static final ThreadLocal<Player> SPAWNING_SINGLE = new ThreadLocal<>();
+    static void beginSingle(Player player) { SPAWNING_SINGLE.set(player); }
+    static void endSingle() { SPAWNING_SINGLE.remove(); }
+    static boolean spawningSingle(Player player) { return SPAWNING_SINGLE.get() == player; }
     static synchronized void claim(Player player, Object token, Set<Vector3> positions) {
         var map = OWNERS.computeIfAbsent(player, ignored -> new HashMap<>());
         for (Vector3 pos : positions) map.put(key(pos), new Owner(new WeakReference<>(token), new WeakReference<>(player.getLevel())));

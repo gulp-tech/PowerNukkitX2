@@ -10,7 +10,9 @@ final class SafeSingleChest extends SingleFakeBlock {
     SafeSingleChest(String blockId, String tileId) { super(blockId, tileId); }
     @Override public void create(Player player, String title) {
         FakeChestOwnership.claim(player, this, new java.util.HashSet<>(getPlacePositions(player)));
-        super.create(player, title);
+        FakeChestOwnership.beginSingle(player);
+        try { super.create(player, title); }
+        finally { FakeChestOwnership.endSingle(); }
         FakeChestOwnership.claim(player, this, getLastPositions(player));
     }
     @Override public void remove(Player player) {

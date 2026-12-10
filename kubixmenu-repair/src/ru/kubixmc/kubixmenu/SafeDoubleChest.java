@@ -34,6 +34,7 @@ final class SafeDoubleChest extends DoubleFakeBlock {
             UpdateBlockPacket packet = new UpdateBlockPacket();
             packet.setBlockPosition(toPosition(pos));
             packet.setDefinition(new RuntimeBlockDefinition(this.block.getRuntimeId()));
+            packet.getFlags().add(UpdateBlockPacket.Flag.NETWORK);
             player.sendPacket(packet);
         }
         for (Vector3 pos : positions) {

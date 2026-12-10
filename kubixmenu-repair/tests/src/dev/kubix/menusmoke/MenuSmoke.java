@@ -131,6 +131,10 @@ public final class MenuSmoke extends PluginBase {
                 var actors = packets.stream().filter(p -> p instanceof org.cloudburstmc.protocol.bedrock.packet.BlockActorDataPacket)
                         .map(p -> (org.cloudburstmc.protocol.bedrock.packet.BlockActorDataPacket)p).toList();
                 int expected = opened.getSize() == 27 ? 1 : 2;
+                var blocks = packets.stream().filter(p -> p instanceof org.cloudburstmc.protocol.bedrock.packet.UpdateBlockPacket)
+                        .map(p -> (org.cloudburstmc.protocol.bedrock.packet.UpdateBlockPacket)p).toList();
+                if (blocks.size() != expected || blocks.stream().anyMatch(p -> !p.getFlags().contains(org.cloudburstmc.protocol.bedrock.packet.UpdateBlockPacket.Flag.NETWORK)))
+                    throw new AssertionError("Fake chest update missing NETWORK flag");
                 if (actors.size() != expected) throw new AssertionError("Bad fake chest count " + menuSource);
                 for (var actor : actors) {
                     var nbt = actor.getActorDataTags();
@@ -169,12 +173,12 @@ public final class MenuSmoke extends PluginBase {
             int n = ((List<?>)items.invoke(menu)).size(); totalItems += n;
             getLogger().info("MENU_SMOKE_OPENED " + source.invoke(menu) + " items=" + n + " slots=" + opened.getSize());
         }
-        // Reproduce the user's failed 54-slot window: -1 must not leave a ghost window.
+        // A real close of a 54-slot window must schedule fake-block cleanup.
         opened = doubleWindow;
         windowIndex.clear(); windowIndex.put((byte)-1, craftingGrid); windowIndex.put((byte)7, doubleWindow);
         var rejected = new org.cloudburstmc.protocol.bedrock.packet.ContainerClosePacket();
-        rejected.setContainerID((byte)-1);
-        rejected.setContainerType(org.cloudburstmc.protocol.bedrock.data.inventory.ContainerType.NONE);
+        rejected.setContainerID((byte)7);
+        rejected.setContainerType(org.cloudburstmc.protocol.bedrock.data.inventory.ContainerType.CONTAINER);
         var rejectedEvent = new org.powernukkitx.event.server.PacketReceiveEvent(player, rejected);
         getServer().getPluginManager().callEvent(rejectedEvent);
         if (rejectedEvent.isCancelled()) throw new AssertionError("Rejected double chest left open");
@@ -276,6 +280,7 @@ public final class MenuSmoke extends PluginBase {
         }).findFirst().orElseThrow();
         opened = null;
         int count = totalItems;
+        Inventory mainMenuForHandshake = mainWindow;
         command.invoke(plugin, player, main);
         getServer().getScheduler().scheduleDelayedTask(this, () -> {
             try {
@@ -290,10 +295,94 @@ public final class MenuSmoke extends PluginBase {
                         if (opened == null || opened.getSize() != 27) throw new AssertionError("Latest menu transition");
                         String title = ((org.powernukkitx.inventory.fake.FakeInventory)opened).getTitle();
                         if (!title.contains("Тестовое")) throw new AssertionError("Wrong queued menu: " + title);
-                        getLogger().info("MENU_SMOKE_PASSED menus=" + menus.size() + " definitions=" + count + " queued-transitions=2");
+                        runHandshakeTest(player, mainMenuForHandshake, (PluginBase) plugin, menus.size(), count);
                     } catch (Throwable ex) { getLogger().critical("MENU_SMOKE_FAILED", ex); }
                 }, 5);
             } catch (Throwable ex) { getLogger().critical("MENU_SMOKE_FAILED", ex); }
         }, 5);
+    }
+
+    private void runHandshakeTest(FakePlayer player, Inventory menu, PluginBase plugin, int menuCount, int count) throws Exception {
+        var dispatcher = plugin.getClass().getClassLoader().loadClass("ru.kubixmc.kubixmenu.MenuOpenDispatcher");
+        var start = dispatcher.getDeclaredMethod("start", Player.class, org.cloudburstmc.protocol.bedrock.packet.BedrockPacket.class,
+                org.powernukkitx.inventory.fake.FakeInventory.class, PluginBase.class);
+        start.setAccessible(true);
+        var guard = dispatcher.getDeclaredMethod("guard", org.powernukkitx.inventory.fake.ItemHandler.class);
+        guard.setAccessible(true);
+        int[] called = {0};
+        org.powernukkitx.inventory.fake.ItemHandler delegate = (inv, slot, oldItem, newItem, event) -> called[0]++;
+        var guarded = (org.powernukkitx.inventory.fake.ItemHandler) guard.invoke(null, delegate);
+        opened = menu;
+        windowIndex.clear(); windowIndex.put((byte)-1, craftingGrid); windowIndex.put((byte)7, menu);
+        var openPacket = new org.cloudburstmc.protocol.bedrock.packet.ContainerOpenPacket();
+        openPacket.setContainerID((byte)7);
+        openPacket.setContainerType(org.cloudburstmc.protocol.bedrock.data.inventory.ContainerType.CONTAINER);
+        openPacket.setPosition(org.cloudburstmc.math.vector.Vector3i.from(18, 80, 20));
+        start.invoke(null, player, openPacket, menu, plugin);
+        var pendingClick = new org.powernukkitx.event.inventory.ItemStackRequestActionEvent(player, null, null);
+        guarded.handle((org.powernukkitx.inventory.fake.FakeInventory)menu, 0, null, null, pendingClick);
+        if (!pendingClick.isCancelled() || called[0] != 0) throw new AssertionError("Unconfirmed menu invoked click handler");
+        var nonePacket = new org.cloudburstmc.protocol.bedrock.packet.ContainerClosePacket();
+        nonePacket.setContainerID((byte)-1);
+        nonePacket.setContainerType(org.cloudburstmc.protocol.bedrock.data.inventory.ContainerType.NONE);
+        var none = new org.powernukkitx.event.server.PacketReceiveEvent(player, nonePacket);
+        packets.clear(); getServer().getPluginManager().callEvent(none);
+        if (!none.isCancelled() || !packets.isEmpty() || opened != menu) throw new AssertionError("NONE transition not deferred safely");
+        craftingGrid.setItem(0, org.powernukkitx.item.Item.get("minecraft:stone"));
+        var occupied = new org.powernukkitx.event.server.PacketReceiveEvent(player, nonePacket);
+        getServer().getPluginManager().callEvent(occupied);
+        if (occupied.isCancelled()) throw new AssertionError("Suppressed item return from occupied crafting grid");
+        craftingGrid.clearAll();
+        // A real close for the menu's own ID must never be swallowed, even while opening.
+        var ownPacket = new org.cloudburstmc.protocol.bedrock.packet.ContainerClosePacket();
+        ownPacket.setContainerID((byte)7); ownPacket.setContainerType(org.cloudburstmc.protocol.bedrock.data.inventory.ContainerType.CONTAINER);
+        var own = new org.powernukkitx.event.server.PacketReceiveEvent(player, ownPacket);
+        getServer().getPluginManager().callEvent(own);
+        if (own.isCancelled()) throw new AssertionError("Own window close suppressed during dispatch");
+        player.removeWindow(menu);
+        opened = menu; windowIndex.put((byte)7, menu);
+        packets.clear(); start.invoke(null, player, openPacket, menu, plugin); packets.clear();
+        getServer().getScheduler().scheduleDelayedTask(this, () -> {
+            try {
+                boolean retried = packets.stream().anyMatch(p -> p instanceof org.cloudburstmc.protocol.bedrock.packet.ContainerOpenPacket o && o.getContainerID() == 7);
+                boolean ackClose = packets.stream().anyMatch(p -> p instanceof org.cloudburstmc.protocol.bedrock.packet.ContainerClosePacket c && c.getContainerID() == 7 && !c.isServerInitiatedClose());
+                if (!retried || !ackClose) throw new AssertionError("No bounded protocol retry");
+                var unrelated = new org.cloudburstmc.protocol.bedrock.packet.PacketViolationWarningPacket();
+                unrelated.setViolationType(org.cloudburstmc.protocol.bedrock.data.PacketViolationType.PACKET_MALFORMED);
+                unrelated.setViolationSeverity(org.cloudburstmc.protocol.bedrock.data.PacketViolationSeverity.WARNING);
+                unrelated.setViolatingPacketId(0x9c);
+                var unrelatedEvent = new org.powernukkitx.event.server.PacketReceiveEvent(player, unrelated);
+                getServer().getPluginManager().callEvent(unrelatedEvent);
+                if (unrelatedEvent.isCancelled()) throw new AssertionError("Suppressed unrelated warning");
+                var warning = new org.cloudburstmc.protocol.bedrock.packet.PacketViolationWarningPacket();
+                warning.setViolationType(org.cloudburstmc.protocol.bedrock.data.PacketViolationType.UNKNOWN);
+                warning.setViolationSeverity(org.cloudburstmc.protocol.bedrock.data.PacketViolationSeverity.WARNING);
+                warning.setViolatingPacketId(0x9c);
+                var ack = new org.powernukkitx.event.server.PacketReceiveEvent(player, warning);
+                packets.clear(); getServer().getPluginManager().callEvent(ack);
+                if (!ack.isCancelled() || packets.stream().noneMatch(p -> p instanceof org.cloudburstmc.protocol.bedrock.packet.InventoryContentPacket))
+                    throw new AssertionError("Client acknowledgement did not finalize and resync");
+                var confirmedClick = new org.powernukkitx.event.inventory.ItemStackRequestActionEvent(player, null, null);
+                guarded.handle((org.powernukkitx.inventory.fake.FakeInventory)menu, 0, null, null, confirmedClick);
+                if (confirmedClick.isCancelled() || called[0] != 1) throw new AssertionError("Confirmed menu handler blocked");
+                var lateNone = new org.powernukkitx.event.server.PacketReceiveEvent(player, nonePacket);
+                getServer().getPluginManager().callEvent(lateNone);
+                if (lateNone.isCancelled()) throw new AssertionError("NONE close suppressed after handshake");
+                player.removeWindow(menu);
+                // No acknowledgement: bounded timeout removes the top window.
+                opened = menu; windowIndex.put((byte)7, menu);
+                start.invoke(null, player, openPacket, menu, plugin);
+                var reopenedClick = new org.powernukkitx.event.inventory.ItemStackRequestActionEvent(player, null, null);
+                guarded.handle((org.powernukkitx.inventory.fake.FakeInventory)menu, 0, null, null, reopenedClick);
+                if (!reopenedClick.isCancelled() || called[0] != 1) throw new AssertionError("Stale confirmation accepted on reopen");
+                getServer().getScheduler().scheduleDelayedTask(this, () -> {
+                    try {
+                        if (opened != null) throw new AssertionError("Unconfirmed window survived timeout");
+                        getLogger().info("MENU_SMOKE_HANDSHAKE_AND_TIMEOUT_PASSED");
+                        getLogger().info("MENU_SMOKE_PASSED menus=" + menuCount + " definitions=" + count + " queued-transitions=2");
+                    } catch (Throwable ex) { getLogger().critical("MENU_SMOKE_FAILED", ex); }
+                }, 25);
+            } catch (Throwable ex) { getLogger().critical("MENU_SMOKE_FAILED", ex); }
+        }, 3);
     }
 }

@@ -13,6 +13,14 @@ import org.powernukkitx.event.server.PacketSendEvent;
 
 /** Diagnostic event observer: observes cancellation, not actual client delivery. */
 public final class MenuPacketTrace implements Listener {
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = false)
+    public void flagSingleChest(PacketSendEvent event) {
+        if (event.getPacket() instanceof UpdateBlockPacket update
+                && FakeChestOwnership.spawningSingle(event.getPlayer())
+                && FakeChestOwnership.tracks(event.getPlayer(), update.getBlockPosition())) {
+            update.getFlags().add(UpdateBlockPacket.Flag.NETWORK);
+        }
+    }
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = false)
     public void onSend(PacketSendEvent event) {
         Player player = event.getPlayer();
