@@ -1,0 +1,10 @@
+name: FastEdit
+version: ${version}
+api: 3.0.0
+authors: [Linesia]
+description: Async WorldEdit for PowerNukkitX
+main: fr.fastedit.FastEdit
+permissions:
+  fastedit.use:
+    description: Use every FastEdit command and tool (wand, brushes, inspector, expand rod).
+    default: op

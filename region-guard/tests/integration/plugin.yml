@@ -1,0 +1,5 @@
+name: RegionGuardSmoke
+main: dev.kubix.regionguardtest.ServerSmoke
+version: 0.0.1
+api: [3.0.6]
+depend: [FastEdit, RegionGuard]

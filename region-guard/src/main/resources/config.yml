@@ -1,0 +1,4 @@
+# RegionGuard is enabled by default. Set this to false to disable the plugin.
+# Coverage limits (non-player mechanics, undispatched core events) are listed
+# in README.md — read them before relying on this plugin.
+allow-experimental: true
