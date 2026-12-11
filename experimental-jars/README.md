@@ -37,6 +37,6 @@ JDK — `../tools/bin/`.
 SHA-256:
 
 ```
-9d4247d57bd80d3439f4ec6e1f0163449825c08360f64ecff56188aee10abd05  FastEdit-1.3.2-protected-experimental.jar
+ac54c650d0821d74a3388bc8d3d6ac68f0783c1ebaa900395e7ab25b2352045d  FastEdit-1.3.2-protected-experimental.jar
 ec3e5e0e530c40d99dd61a44ba5a21ec0a2862e8365cfb5e6e9db6442601d570  RegionGuard-0.1.0-experimental.jar
 ```

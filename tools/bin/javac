@@ -51,11 +51,18 @@ if not os.path.isfile(ecj):
 java = os.environ.get("JAVA25") or ""
 if not (java and os.path.isfile(java) and os.access(java, os.X_OK)):
     java = ""
-    for cand in ("/tmp/km-recheck/tools/jdk4py/java-runtime/bin/java",
+    self_shim = os.path.realpath(os.path.join(HERE, "java"))
+    for cand in ("/home/user/.jdk4py/jdk4py/java-runtime/bin/java",
+                 "/tmp/km-recheck/tools/jdk4py/java-runtime/bin/java",
                  shutil.which("java") or ""):
-        if cand and os.path.isfile(cand) and os.access(cand, os.X_OK):
-            java = cand
-            break
+        if not (cand and os.path.isfile(cand) and os.access(cand, os.X_OK)):
+            continue
+        # Never fall back to the sibling java shim (tools/bin is first on
+        # PATH) — that re-execs this wrapper in an infinite loop.
+        if os.path.realpath(cand) == self_shim:
+            continue
+        java = cand
+        break
 if not java:
     sys.stderr.write("javac-shim: no java runtime found (set JAVA25)\n")
     sys.exit(1)
