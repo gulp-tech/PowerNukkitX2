@@ -35,7 +35,11 @@ Minecraft BE 1.26.70, классы v69):
 * `RegionGuard-0.1.0-experimental.jar` — защита регионов, **включён по
   умолчанию**; `allow-experimental: false` в `config.yml` отключает плагин.
 
-Запуск: оба JAR в `plugins/` изолированного сервера, **Java 25**; JVM-флаг
+Запуск: оба JAR в `plugins/` изолированного сервера. Плагины собраны под
+**Java 21** (байткод major 65 — 80/80 классов FastEdit, 30/30 RegionGuard)
+и запускаются на Java 21 и 25; какая версия Java нужна — решает ядро
+(`3.0.8-SNAPSHOT` — хватает Java 21; ядро `c67ded7c…` с классами v69 —
+Java 25). JVM-флаг
 `--add-opens` этим плагинам не нужен (сборка с `EventBridge`). Сторонним
 плагинам (LuckPerms, LlamaEconomy и т.п.) он может всё ещё требоваться —
 см. `SETUP-RU.md`. Тулчейн сборки без установки JDK — `../tools/bin/`.
