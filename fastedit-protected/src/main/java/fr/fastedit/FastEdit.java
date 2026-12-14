@@ -3,7 +3,6 @@ package fr.fastedit;
 import org.powernukkitx.command.Command;
 import org.powernukkitx.command.CommandMap;
 import org.powernukkitx.plugin.PluginBase;
-import org.powernukkitx.plugin.PluginManager;
 import fr.fastedit.command.BrushCommand;
 import fr.fastedit.command.CopyCommand;
 import fr.fastedit.command.CutCommand;
@@ -55,9 +54,8 @@ public class FastEdit extends PluginBase {
             SelectionOutline.boot(this);
             UnknownBlocks.load();
 
-            PluginManager pm = getServer().getPluginManager();
-            safeRegister(pm, new WandListener());
-            safeRegister(pm, new CommandAliasListener());
+            safeRegister(new WandListener());
+            safeRegister(new CommandAliasListener());
 
             CommandMap map = getServer().getCommandMap();
             register(map, new WandCommand());
@@ -100,8 +98,11 @@ public class FastEdit extends PluginBase {
         SelectionOutline.shutdown();
     }
 
-    private void safeRegister(PluginManager pm, org.powernukkitx.event.Listener listener) {
-        try { pm.registerEvents(listener, this); }
+    private void safeRegister(org.powernukkitx.event.Listener listener) {
+        // EventBridge instead of PluginManager.registerEvents: registerEvents
+        // defines its handler class via ClassLoader.defineClass, which throws
+        // InaccessibleObjectException on Java 17+ without --add-opens.
+        try { EventBridge.register(this, listener); }
         catch (Throwable t) {
             getLogger().error("[FastEdit] listener " + listener.getClass().getSimpleName() + " failed: " + t.getMessage());
         }

@@ -70,8 +70,8 @@ PNX_JAR=/path/to/powernukkitx.jar ./fastedit-protected/test-history.sh  # ато
 
 Интеграционный smoke (см. `../region-guard/README.md`, скрипт
 `../region-guard/tests/integration/build.sh`) проверяет на изолированном
-сервере PNX 1.26.70 (Java 25, `--add-opens=java.base/java.lang=ALL-UNNAMED`,
-заглушка игрока, без клиента):
+сервере PNX 1.26.70 (Java 25, **без** `--add-opens` — обработчики
+регистрируются через `EventBridge`; заглушка игрока, без клиента):
 
 * A — частично запрещённая правка отклоняется целиком, мир и история не тронуты;
 * B — разрешённая правка применяется атомарно, undo/redo двигают всю структуру;

@@ -11,12 +11,17 @@
 Minecraft BE 1.26.70, классы v69):
 
 * компиляция обоих плагинов против нового JAR — прошла;
-* изолированный сервер Java 25 с
-  `--add-opens=java.base/java.lang=ALL-UNNAMED`, заглушка игрока, без
-  Bedrock-клиента — `SERVER_SMOKE_PASSED`: события игроков (ломание,
-  установка, взаимодействие, ведра, вход/выход, взрывы, воронки) и
-  сценарии атомарности FastEdit (отказ целиком, атомарные undo/redo, откат
-  при отказе в записи, отклонённый undo с сохранением истории);
+* изолированный сервер Java 25, заглушка игрока, без Bedrock-клиента —
+  `SERVER_SMOKE_PASSED`: события игроков (ломание, установка,
+  взаимодействие, ведра, вход/выход, взрывы, воронки) и сценарии
+  атомарности FastEdit (отказ целиком, атомарные undo/redo, откат при
+  отказе в записи, отклонённый undo с сохранением истории);
+* прогон **без** `--add-opens=java.base/java.lang=ALL-UNNAMED` —
+  `SERVER_SMOKE_PASSED`: обработчики регистрируются через `EventBridge`
+  (без `PluginManager.registerEvents`, который на Java 17+ падает без
+  этого флага). A/B на одном ядре: старые JAR без флага — ошибка
+  `ClassLoader.defineClass` и обработчики не регистрируются, новые —
+  `SERVER_SMOKE_PASSED`;
 * юнит-тесты модели, хранилища, выделения, контракта проверок, атомарной
   истории и обработчиков событий — прошли.
 
@@ -30,13 +35,14 @@ Minecraft BE 1.26.70, классы v69):
 * `RegionGuard-0.1.0-experimental.jar` — защита регионов, **включён по
   умолчанию**; `allow-experimental: false` в `config.yml` отключает плагин.
 
-Запуск: оба JAR в `plugins/` изолированного сервера, Java 25 с
-`--add-opens=java.base/java.lang=ALL-UNNAMED`. Тулчейн сборки без установки
-JDK — `../tools/bin/`.
+Запуск: оба JAR в `plugins/` изолированного сервера, **Java 25**; JVM-флаг
+`--add-opens` этим плагинам не нужен (сборка с `EventBridge`). Сторонним
+плагинам (LuckPerms, LlamaEconomy и т.п.) он может всё ещё требоваться —
+см. `SETUP-RU.md`. Тулчейн сборки без установки JDK — `../tools/bin/`.
 
 SHA-256:
 
 ```
-ac54c650d0821d74a3388bc8d3d6ac68f0783c1ebaa900395e7ab25b2352045d  FastEdit-1.3.2-protected-experimental.jar
-ec3e5e0e530c40d99dd61a44ba5a21ec0a2862e8365cfb5e6e9db6442601d570  RegionGuard-0.1.0-experimental.jar
+7e7693ad949c390977604c60239df4716eb87ba64f96217a32e82671f0253f0e  FastEdit-1.3.2-protected-experimental.jar
+cb7ddb28b5ccd8061cd6f12fcbfadd8b8edab7d2cf80b7f03efeaff3403fa084  RegionGuard-0.1.0-experimental.jar
 ```

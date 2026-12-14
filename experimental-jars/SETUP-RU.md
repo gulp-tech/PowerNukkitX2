@@ -10,17 +10,24 @@
 * Ядро PowerNukkitX 1.26.70 (Minecraft BE 1.26.70) — сборки в этой папке
   собраны именно против него.
 * **Java 25** для запуска сервера (классы ядра — версии 69).
-* JVM-флаг `--add-opens=java.base/java.lang=ALL-UNNAMED` — без него плагины
-  на этом ядре не загружаются (проверено).
+* JVM-флаг `--add-opens=java.base/java.lang=ALL-UNNAMED` **для этих
+  плагинов больше не нужен**: обработчики регистрируются через
+  `EventBridge` (проверено: `SERVER_SMOKE_PASSED` без флага; те же JAR
+  со старой регистрацией без флага падали с ошибкой `defineClass`).
 
 Пример команды запуска:
 
 ```sh
-java --add-opens=java.base/java.lang=ALL-UNNAMED -jar powernukkitx.jar
+java -jar powernukkitx.jar
 ```
 
-Если сервер на панели (Pterodactyl и т.п.): добавьте флаг в Startup
-Command / Docker Image Java-версии25.
+Если команду запуска на панели изменить нельзя, а **сторонним** плагинам
+(LuckPerms, LlamaEconomy, Holograms и т.п.) нужен `--add-opens` — добавьте
+в панели переменную окружения:
+
+```
+JAVA_TOOL_OPTIONS=--add-opens=java.base/java.lang=ALL-UNNAMED
+```
 
 ## 2. Установка
 
@@ -209,7 +216,7 @@ X от `-487` до `513`, Z от `-526` до `474`, по Y вся высота �
 |---|---|
 | Плагин пишет, что выключен | старый `config.yml` с `allow-experimental: false` — удалите его |
 | `//set` ничего не делает, «edit rejected» | выделение пересекает регион, где вам нельзя строить — снимите флаг/станьте членом/возьмите `regionguard.bypass` |
-| Ошибка загрузки классов / NoSuchMethodError | не тот Java (нужен 25) или нет `--add-opens` |
+| Ошибка загрузки классов / NoSuchMethodError | не тот Java (нужен 25); ошибка `defineClass` / `InaccessibleObjectException` — от стороннего плагина: добавьте `JAVA_TOOL_OPTIONS=--add-opens=java.base/java.lang=ALL-UNNAMED` |
 | `/rg` — «no permission» | нужен op или `regionguard.admin` |
 | Регион не удаляется | сначала удалите дочерние регионы (`setparent`) |
 | Регион пропал после рестарта | посмотрите `plugins/RegionGuard/regions.json` и журнал («Region save failed») |

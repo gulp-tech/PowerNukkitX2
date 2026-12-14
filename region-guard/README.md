@@ -65,8 +65,8 @@ PNX_JAR=/path/to/powernukkitx.jar ./fastedit-protected/test-history.sh  # ато
 
 Скрипт `tests/integration/build.sh` собирает плагин-тест `ServerSmoke`
 против обоих JAR; затем три JAR кладутся в `plugins/` изолированного сервера
-и сервер запускается на Java 25 с
-`--add-opens=java.base/java.lang=ALL-UNNAMED`. Тест использует заглушку игрока
+и сервер запускается на Java 25 — **без** `--add-opens` (обработчики идут
+через `EventBridge`). Тест использует заглушку игрока
 (внесена в таблицу игроков), реальную очередь FastEdit и реальные события PNX,
 без Bedrock-клиента; в журнале ищут `SERVER_SMOKE_PASSED`.
 
@@ -176,7 +176,11 @@ GUI без блочного владельца не обрабатываются
 выводятся в журнал; синхронная запись выполняется при выключении.
 
 При испытаниях предоставленный сервер PNX 3.0.6 не регистрировал обработчики
-без параметра JVM `--add-opens=java.base/java.lang=ALL-UNNAMED`.
+без параметра JVM `--add-opens=java.base/java.lang=ALL-UNNAMED`. Текущая
+сборка обходит это через `EventBridge` (прямая регистрация через
+`PluginManager.registerEvent`): A/B на одном ядре — старые JAR без флага
+обработчики не регистрировали (ошибка `ClassLoader.defineClass`), новые
+проходят smoke без флага (`SERVER_SMOKE_PASSED`).
 
 ## Локальная сборка
 

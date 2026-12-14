@@ -236,7 +236,7 @@ public class ServerSmoke extends PluginBase implements org.powernukkitx.event.Li
         }
     }
     @Override public void onEnable() {
-        getServer().getPluginManager().registerEvents(this,this);
+        EventBridge.register(this, this);
         getServer().getScheduler().scheduleDelayedTask(this, () -> {
             try { runTest(); } catch (Throwable error) { getLogger().critical("SERVER_SMOKE_FAILED", error); }
         }, 40);

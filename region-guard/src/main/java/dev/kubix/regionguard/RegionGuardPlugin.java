@@ -54,11 +54,14 @@ public final class RegionGuardPlugin extends PluginBase {
             });
             SelectionProvider selection = new FastEditSelectionProvider();
             commands = new RegionCommand(this, regions, flags, saver, selection);
-            getServer().getPluginManager().registerEvents(new PlayerProtectionListener(policy), this);
-            getServer().getPluginManager().registerEvents(new EnvironmentProtectionListener(regions, policy), this);
-            getServer().getPluginManager().registerEvents(new HopperProtectionListener(regions), this);
-            getServer().getPluginManager().registerEvents(new RegionMovementListener(regions, policy,
-                    event -> getServer().getPluginManager().callEvent(event)), this);
+            // EventBridge instead of PluginManager.registerEvents: registerEvents
+            // needs --add-opens java.base/java.lang on Java 17+ (defineClass), and
+            // the hosting launch command cannot be changed.
+            EventBridge.register(this, new PlayerProtectionListener(policy));
+            EventBridge.register(this, new EnvironmentProtectionListener(regions, policy));
+            EventBridge.register(this, new HopperProtectionListener(regions));
+            EventBridge.register(this, new RegionMovementListener(regions, policy,
+                    event -> getServer().getPluginManager().callEvent(event)));
             initialized = true;
             getLogger().warning("RegionGuard active: player actions (events) and FastEdit writes are guarded. "
                 + "NOT covered: non-player mechanics (dispensers, physics updates) — see README.md.");
