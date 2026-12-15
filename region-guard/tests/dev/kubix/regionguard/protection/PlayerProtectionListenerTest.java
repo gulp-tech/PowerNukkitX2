@@ -4,6 +4,11 @@ import dev.kubix.regionguard.core.*;
 import org.powernukkitx.Player;
 import org.powernukkitx.blockentity.BlockEntityChest;
 import org.powernukkitx.event.inventory.InventoryOpenEvent;
+import org.powernukkitx.event.inventory.InventoryPickupItemEvent;
+import org.powernukkitx.event.player.PlayerDropItemEvent;
+import org.powernukkitx.entity.item.EntityItem;
+import org.powernukkitx.item.Item;
+import org.powernukkitx.item.ItemID;
 import org.powernukkitx.inventory.Inventory;
 import org.powernukkitx.inventory.InventoryHolder;
 import org.powernukkitx.block.BlockStone;
@@ -84,6 +89,31 @@ public final class PlayerProtectionListenerTest {
         open=new InventoryOpenEvent(inventory(other),player); listener.onInventoryOpen(open); check(!open.isCancelled(),"container bypass");
         var bypassPlace = new BlockPlaceEvent(player, protectedBlock, protectedBlock, outside, null);
         listener.onPlace(bypassPlace); check(!bypassPlace.isCancelled(), "bypass");
+        // item-pickup / item-drop: WorldGuard default-allow semantics
+        bypass = false;
+        var item=(EntityItem)u.allocateInstance(EntityItem.class);
+        item.x=0; item.y=20; item.z=0; item.setLevel(level);
+        var pick=new InventoryPickupItemEvent(inventory(player),item);
+        listener.onPickup(pick); check(!pick.isCancelled(), "pickup default allow");
+        manager.put(region.copy(region.minX(),region.minY(),region.minZ(),region.maxX(),region.maxY(),region.maxZ(),0,null,
+                Set.of(),Set.of(),Map.of("item-pickup",FlagValue.DENY,"item-drop",FlagValue.DENY),Map.of()));
+        pick=new InventoryPickupItemEvent(inventory(player),item);
+        listener.onPickup(pick); check(pick.isCancelled(), "pickup deny");
+        player.setLevel(level); player.x=0; player.y=20; player.z=0;
+        var drop=new PlayerDropItemEvent(player, Item.get(ItemID.STICK));
+        listener.onDrop(drop); check(drop.isCancelled(), "drop deny");
+        bypass = true;
+        pick=new InventoryPickupItemEvent(inventory(player),item);
+        listener.onPickup(pick); check(!pick.isCancelled(), "pickup bypass");
+        drop=new PlayerDropItemEvent(player, Item.get(ItemID.STICK));
+        listener.onDrop(drop); check(!drop.isCancelled(), "drop bypass");
+        bypass = false;
+        manager.put(region.copy(region.minX(),region.minY(),region.minZ(),region.maxX(),region.maxY(),region.maxZ(),0,null,
+                Set.of(),Set.of(),Map.of("use",FlagValue.ALLOW),Map.of()));
+        pick=new InventoryPickupItemEvent(inventory(player),item);
+        listener.onPickup(pick); check(!pick.isCancelled(), "pickup flag removed -> allow");
+        drop=new PlayerDropItemEvent(player, Item.get(ItemID.STICK));
+        listener.onDrop(drop); check(!drop.isCancelled(), "drop flag removed -> allow");
         System.out.println("PlayerProtectionListener tests passed");
     }
 }

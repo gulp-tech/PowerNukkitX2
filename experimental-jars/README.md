@@ -16,6 +16,13 @@ Minecraft BE 1.26.70, классы v69):
   взаимодействие, ведра, вход/выход, взрывы, воронки) и сценарии
   атомарности FastEdit (отказ целиком, атомарные undo/redo, откат при
   отказе в записи, отклонённый undo с сохранением истории);
+* новый батч (2026-12): 13 команд FastEdit (`//line`, `//hollow`,
+  `//overlay`, `//faces`, `//center`, `//shift`, `//contract`, `//drain`,
+  `//fill`, `//fixwater`, `//fixlava`, `//ex`, `//butcher`) и 6 флагов
+  RegionGuard (`item-pickup`, `item-drop`, `lighter`, `vehicle-destroy`,
+  `other-explosion`, `piston-move`) + `/rg flags` — юнит-тесты событий
+  (подбор/выброс, кремень, чужой взрыв, поршень с allow) прошли, smoke
+  повторно `SERVER_SMOKE_PASSED`;
 * прогон **без** `--add-opens=java.base/java.lang=ALL-UNNAMED` —
   `SERVER_SMOKE_PASSED`: обработчики регистрируются через `EventBridge`
   (без `PluginManager.registerEvents`, который на Java 17+ падает без
@@ -36,7 +43,7 @@ Minecraft BE 1.26.70, классы v69):
   умолчанию**; `allow-experimental: false` в `config.yml` отключает плагин.
 
 Запуск: оба JAR в `plugins/` изолированного сервера. Плагины собраны под
-**Java 21** (байткод major 65 — 80/80 классов FastEdit, 30/30 RegionGuard)
+**Java 21** (байткод major 65 — 94/94 классов FastEdit, 30/30 RegionGuard)
 и запускаются на Java 21 и 25; какая версия Java нужна — решает ядро
 (`3.0.8-SNAPSHOT` — хватает Java 21; ядро `c67ded7c…` с классами v69 —
 Java 25). JVM-флаг
@@ -47,6 +54,6 @@ Java 25). JVM-флаг
 SHA-256:
 
 ```
-7e7693ad949c390977604c60239df4716eb87ba64f96217a32e82671f0253f0e  FastEdit-1.3.2-protected-experimental.jar
-e685424c6a8473e4dba7aa0aed72a2b51883612885ee2c0fde4c7ac56d3ab080  RegionGuard-0.1.0-experimental.jar
+3638f5915fb80ff252f65dd89932f42cf316cc7a409579b52cdef9739f94b056  FastEdit-1.3.2-protected-experimental.jar
+62d8a1aabfb3a7bcdbef8941a93bf9b0066809d8a3298971b07980dcded53c2a  RegionGuard-0.1.0-experimental.jar
 ```

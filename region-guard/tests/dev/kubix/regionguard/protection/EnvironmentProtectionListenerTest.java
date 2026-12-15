@@ -4,6 +4,7 @@ import dev.kubix.regionguard.core.*;
 import org.powernukkitx.Player;
 import org.powernukkitx.block.*;
 import org.powernukkitx.entity.effect.EffectType;
+import org.powernukkitx.entity.item.EntityItem;
 import org.powernukkitx.entity.item.EntityTnt;
 import org.powernukkitx.event.block.*;
 import org.powernukkitx.event.entity.*;
@@ -78,6 +79,27 @@ public final class EnvironmentProtectionListenerTest {
         manager.put(withFlags(r,Map.of()));
         mobHit=new EntityDamageByEntityEvent(attacker,mobOut,EntityDamageEvent.DamageCause.ENTITY_ATTACK,5);
         l.onDamage(mobHit); check(!mobHit.isCancelled(),"mob-damage default allow");
+        // lighter: flint & steel ignition inside a protected region is denied unless allowed
+        manager.put(withFlags(r,Map.of()));
+        ignite=new BlockIgniteEvent(protectedBlock,outside,null,BlockIgniteEvent.BlockIgniteCause.FLINT_AND_STEEL);
+        l.onIgnite(ignite); check(ignite.isCancelled(),"lighter deny inside");
+        ignite=new BlockIgniteEvent(outside,protectedBlock,null,BlockIgniteEvent.BlockIgniteCause.FLINT_AND_STEEL);
+        l.onIgnite(ignite); check(!ignite.isCancelled(),"lighter outside");
+        manager.put(withFlags(r,Map.of("lighter",FlagValue.ALLOW)));
+        ignite=new BlockIgniteEvent(protectedBlock,outside,null,BlockIgniteEvent.BlockIgniteCause.FLINT_AND_STEEL);
+        l.onIgnite(ignite); check(!ignite.isCancelled(),"lighter explicit allow");
+        // other-explosion: sources that are neither creeper nor TNT (beds, ghast fireballs)
+        var other=(EntityItem)unsafe.allocateInstance(EntityItem.class);
+        manager.put(withFlags(r,Map.of()));
+        var bedBoom=new EntityExplodeEvent(other,new Position(0,10,0,level),new ArrayList<>(),100);
+        l.onEntityExplosion(bedBoom); check(bedBoom.isCancelled(),"other-explosion source inside");
+        manager.put(withFlags(r,Map.of("other-explosion",FlagValue.ALLOW)));
+        bedBoom=new EntityExplodeEvent(other,new Position(0,10,0,level),new ArrayList<>(),100);
+        l.onEntityExplosion(bedBoom); check(!bedBoom.isCancelled(),"other-explosion explicit allow");
+        // piston-move: denied by default, allowed when the region says so
+        manager.put(withFlags(r,Map.of("piston-move",FlagValue.ALLOW)));
+        move=new BlockPistonEvent(piston,BlockFace.WEST,List.of(at(BlockStone.class,level,6,10,0)),List.of(),true);
+        l.onPiston(move); check(!move.isCancelled(),"piston-move explicit allow");
         System.out.println("EnvironmentProtectionListener tests passed");
     }
 }

@@ -137,17 +137,32 @@ PNX_JAR=/path/to/powernukkitx.jar ./region-guard/tests/integration/build.sh
 
 ## Текущие команды и ограничения
 
-Экспериментальные `/rg define`, `redefine`, `delete`, `info`, `list`,
+Экспериментальные `/rg define`, `redefine`, `delete`, `info`, `list`, `flags`,
 `addowner`, `removeowner`, `addmember`, `removemember`, `setpriority`,
 `setparent`, `flag` доступны только игрокам с `regionguard.admin`. Игроков
 можно указывать по UUID или по точному имени находящегося в сети игрока.
+`/rg flags` показывает все известные флаги, `/rg flags <id>` — текущие
+значения региона.
 
 Доступные state-флаги: `build`, `block-break`, `block-place`, `interact`,
 `use`, `chest-access`, `pvp`, `invincible`, `mob-spawning`, `mob-damage`,
 `creeper-explosion`, `tnt`, `fire-spread`, `lava-fire`, `water-flow`,
-`lava-flow`, `entry`, `exit`. Текстовые: `greeting`, `farewell`.
+`lava-flow`, `entry`, `exit`, `item-pickup`, `item-drop`, `lighter`,
+`vehicle-destroy`, `other-explosion`, `piston-move`. Текстовые: `greeting`,
+`farewell`.
 `mob-damage` отменяет урон игрока по не-игровым сущностям (удары и снаряды,
 где damager — игрок) по позиции жертвы; по умолчанию разрешён.
+`item-pickup` и `item-drop` — семантика WorldGuard: по умолчанию разрешены,
+`deny` запрещает подбирать/выбрасывать предметы в регионе (обход —
+`regionguard.bypass`); `item-pickup` действует на инвентарь игрока, добыча
+воронками остаётся за `HopperProtectionListener`.
+`lighter` — огонь от кремня и огненных шаров (по умолчанию deny внутри
+региона, как от лавы); `vehicle-destroy` — урон по лодкам и вагонеткам от
+игрока; `other-explosion` — взрывы, не относящиеся к криперу и TNT (взрывы
+кроватей, выстрелы гастов, якоря возрождения), включая блочные взрывы;
+`piston-move` — поршни: по умолчанию deny в защищённых регионах (как было),
+`allow` разрешает. Все шесть новых флага также обрабатывают `unset` и
+проверяются в тестах событий.
 Использование `/rg flag <регион> <флаг> <allow|deny|unset>`; для текстовых
 флагов значение — текст до конца команды, `unset` удаляет его. Доступны
 подстановки `{player}` и `{region}`. Разрешение `regionguard.bypass` обходит

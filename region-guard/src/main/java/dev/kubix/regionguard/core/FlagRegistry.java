@@ -10,7 +10,9 @@ public final class FlagRegistry {
     public FlagRegistry() {
         for (String name : List.of("pvp", "build", "block-break", "block-place", "interact", "use", "chest-access",
                 "mob-spawning", "mob-damage", "creeper-explosion", "tnt", "fire-spread", "lava-fire", "water-flow", "lava-flow",
-                "invincible", "entry", "exit")) register(name, Type.STATE);
+                "invincible", "entry", "exit",
+                // WorldGuard 7 parity: pickup/drop default to allow in the listeners (fallback = true).
+                "item-pickup", "item-drop", "lighter", "vehicle-destroy", "other-explosion", "piston-move")) register(name, Type.STATE);
         register("greeting", Type.TEXT); register("farewell", Type.TEXT);
     }
     public void register(String name, Type type) {

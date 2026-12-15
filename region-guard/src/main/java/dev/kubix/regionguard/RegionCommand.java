@@ -37,6 +37,18 @@ final class RegionCommand {
             if (at.isEmpty()) send(sender,"not-found"); else info(sender,at.getFirst());
             return true;
         }
+        // `/rg flags [id]` — WorldGuard-style flag reference: every known flag, or one region's values.
+        if (action.equals("flags")) {
+            if (args.length >= 2) {
+                String fid = args[1].toLowerCase(Locale.ROOT);
+                Region fr = regions.get(world, fid).orElse(null);
+                if (fr == null) { send(sender, "not-found"); return true; }
+                send(sender, "flags-region", "id", fr.id(), "flags", fr.flags().isEmpty() ? "none" : fr.flags().toString());
+            } else {
+                send(sender, "flags-all", "flags", String.join(", ", flags.snapshot().keySet()));
+            }
+            return true;
+        }
         if (args.length < 2) { send(sender,"usage"); return true; }
         String id = args[1].toLowerCase(Locale.ROOT);
         if (!id.matches("[a-z0-9_-]{1,48}")) { send(sender,"invalid-id"); return true; }
@@ -88,7 +100,8 @@ final class RegionCommand {
                 if (type == null) { send(sender,"invalid-flag"); return true; }
                 // Do not let administrators believe that a declared but unimplemented flag protects anything.
                 if (!Set.of("build", "block-break", "block-place", "interact", "use", "chest-access", "pvp", "invincible", "mob-spawning",
-                        "mob-damage", "creeper-explosion", "tnt", "fire-spread", "lava-fire", "water-flow", "lava-flow", "entry", "exit", "greeting", "farewell").contains(name)) {
+                        "mob-damage", "creeper-explosion", "tnt", "fire-spread", "lava-fire", "water-flow", "lava-flow", "entry", "exit", "greeting", "farewell",
+                        "item-pickup", "item-drop", "lighter", "vehicle-destroy", "other-explosion", "piston-move").contains(name)) {
                     send(sender,"flag-not-implemented"); return true;
                 }
                 if (value.equalsIgnoreCase("unset")) { states.remove(name); texts.remove(name); }

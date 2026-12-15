@@ -4,21 +4,27 @@ KUBIX PROTECTION PACK — FastEdit + RegionGuard для PowerNukkitX 1.26.70 / 3
 СОСТАВ
 ------
 plugins/FastEdit-1.3.2-protected-experimental.jar
-    SHA-256: 7e7693ad949c390977604c60239df4716eb87ba64f96217a32e82671f0253f0e
+    SHA-256: 3638f5915fb80ff252f65dd89932f42cf316cc7a409579b52cdef9739f94b056
     WorldEdit-часть: //wand, //pos1 [x y z], //pos2 [x y z], //set, //cut,
-    //move, //undo, //redo, //sel, //expand, //outline, //size.
+    //copy, //paste, //move, //undo, //redo, //sel, //expand, //contract,
+    //shift, //outline, //size, //line, //hollow, //overlay, //faces,
+    //center, //cyl, //sphere, //pyramid, //walls, //replace, //mask,
+    //brush, //drain, //fill, //fixwater, //fixlava, //ex, //butcher,
+    //schem save|load|list (схематики .mcstructure/.schem/.schematic).
     Атомарные правки: отклонение целиком, откат при отказе в записи,
     атомарные undo/redo. Пишет только через зарегистрированный guard
     (его регистрирует RegionGuard) — без RegionGuard редактирование
     заблокировано.
 
 plugins/RegionGuard-0.1.0-experimental.jar
-    SHA-256: e685424c6a8473e4dba7aa0aed72a2b51883612885ee2c0fde4c7ac56d3ab080
-    Защита регионов: /rg define, addmember, setpriority, flag...
+    SHA-256: 62d8a1aabfb3a7bcdbef8941a93bf9b0066809d8a3298971b07980dcded53c2a
+    Защита регионов: /rg define, addmember, setpriority, flag, flags...
     Включён по умолчанию. Флаги: build, block-break, block-place, interact,
     use, chest-access, pvp, invincible, mob-spawning, mob-damage,
     creeper-explosion, tnt, fire-spread, lava-fire, water-flow, lava-flow,
-    entry, exit, greeting, farewell.
+    entry, exit, item-pickup, item-drop (по умолчанию allow, как в WG),
+    lighter, vehicle-destroy, other-explosion, piston-move,
+    greeting, farewell. Справочник: /rg flags и /rg flags <id>.
 
 SETUP-RU.md — полный русский гайд (установка, рецепты, команды, ошибки).
 

@@ -96,7 +96,7 @@ public class ExpandCommand extends FeCommand {
         return "?";
     }
 
-    private static boolean isInt(String s) {
+    static boolean isInt(String s) {
         if (s == null || s.isEmpty()) return false;
         int i = (s.charAt(0) == '-' || s.charAt(0) == '+') ? 1 : 0;
         if (i == s.length()) return false;
@@ -104,7 +104,7 @@ public class ExpandCommand extends FeCommand {
         return true;
     }
 
-    private static int parseInt(String s, String what) {
+    static int parseInt(String s, String what) {
         try { return Integer.parseInt(s); }
         catch (NumberFormatException e) { throw new IllegalArgumentException("invalid " + what + ": " + s); }
     }

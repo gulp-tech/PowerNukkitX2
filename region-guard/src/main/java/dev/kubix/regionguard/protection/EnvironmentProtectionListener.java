@@ -4,6 +4,8 @@ import dev.kubix.regionguard.core.RegionManager;
 import dev.kubix.regionguard.core.RegionPolicy;
 import org.powernukkitx.Player;
 import org.powernukkitx.block.*;
+import org.powernukkitx.entity.item.EntityBoat;
+import org.powernukkitx.entity.item.EntityMinecartAbstract;
 import org.powernukkitx.entity.item.EntityTnt;
 import org.powernukkitx.entity.item.EntityTntMinecart;
 import org.powernukkitx.entity.mob.EntityCreeper;
@@ -39,8 +41,13 @@ public final class EnvironmentProtectionListener implements Listener {
             // mob-damage: a player may not harm a non-player entity where the flag
             // is denied at the victim's position. Player-owned projectiles are
             // covered too: their damager is the player (EntityDamageByChildEntityEvent).
+            // Boats and minecarts are covered by vehicle-destroy (WorldGuard 7 parity).
             if (event instanceof EntityDamageByEntityEvent attack && attack.getDamager() instanceof Player
-                    && valid(event.getEntity()) && !flag(event.getEntity(), "mob-damage", true)) event.setCancelled();
+                    && valid(event.getEntity())) {
+                String flag = (event.getEntity() instanceof EntityBoat || event.getEntity() instanceof EntityMinecartAbstract)
+                        ? "vehicle-destroy" : "mob-damage";
+                if (!flag(event.getEntity(), flag, true)) event.setCancelled();
+            }
             return;
         }
         if (flag(victim,"invincible",false)) { event.setCancelled(); return; }
@@ -62,6 +69,7 @@ public final class EnvironmentProtectionListener implements Listener {
         String flag = switch (event.getCause()) {
             case LAVA -> "lava-fire";
             case SPREAD -> "fire-spread";
+            case FLINT_AND_STEEL, FIREBALL -> "lighter";
             default -> null;
         };
         if (flag != null && (!environmental(event.getBlock(),flag)
@@ -74,22 +82,25 @@ public final class EnvironmentProtectionListener implements Listener {
     @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
     public void onPiston(BlockPistonEvent event) {
         // No actor is available: conservatively block any piston moving or destroying
-        // blocks in, into, or out of protected regions.
-        if (protectedAt(event.getBlock())) { event.setCancelled(); return; }
+        // blocks in, into, or out of protected regions — unless the region sets
+        // piston-move=allow (WorldGuard 7 parity, keeps deny as the default).
+        if (!environmental(event.getBlock(), "piston-move")) { event.setCancelled(); return; }
         BlockFace direction = event.isExtending() ? event.getDirection() : event.getDirection().getOpposite();
         for (Block block : event.getBlocks()) {
             long x = (long)block.getFloorX()+direction.getXOffset();
             long y = (long)block.getFloorY()+direction.getYOffset();
             long z = (long)block.getFloorZ()+direction.getZOffset();
             if (x<Integer.MIN_VALUE || x>Integer.MAX_VALUE || y<Integer.MIN_VALUE || y>Integer.MAX_VALUE || z<Integer.MIN_VALUE || z>Integer.MAX_VALUE
-                    || protectedAt(block) || protectedAt(new Position(x,y,z,block.getLevel()))) { event.setCancelled(); return; }
+                    || !environmental(block, "piston-move") || !environmental(new Position(x,y,z,block.getLevel()), "piston-move")) { event.setCancelled(); return; }
         }
-        for (Block block : event.getDestroyedBlocks()) if (protectedAt(block)) { event.setCancelled(); return; }
+        for (Block block : event.getDestroyedBlocks()) if (!environmental(block, "piston-move")) { event.setCancelled(); return; }
     }
     @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
     public void onEntityExplosion(EntityExplodeEvent event) {
+        // Everything that is not a creeper or TNT (beds, ghast fireballs, respawning
+        // anchors, unknown sources) is governed by other-explosion.
         String flag = event.getEntity() instanceof EntityCreeper ? "creeper-explosion" :
-                (event.getEntity() instanceof EntityTnt || event.getEntity() instanceof EntityTntMinecart) ? "tnt" : null;
+                (event.getEntity() instanceof EntityTnt || event.getEntity() instanceof EntityTntMinecart) ? "tnt" : "other-explosion";
         if (!environmental(event.getPosition(),flag)) { event.setCancelled(); return; }
         var blocks = new ArrayList<Block>();
         for (Block block : event.getBlockList()) if (environmental(block,flag)) blocks.add(block);
@@ -99,11 +110,12 @@ public final class EnvironmentProtectionListener implements Listener {
     }
     @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
     public void onBlockExplosion(BlockExplodeEvent event) {
-        if (!environmental(event.getPosition(),null)) { event.setCancelled(); return; }
+        // Bed/anchor explosions arrive as block explosions: other-explosion governs them.
+        if (!environmental(event.getPosition(),"other-explosion")) { event.setCancelled(); return; }
         var blocks = new LinkedHashSet<Block>();
-        for (Block block : event.getAffectedBlocks()) if (environmental(block,null)) blocks.add(block);
+        for (Block block : event.getAffectedBlocks()) if (environmental(block,"other-explosion")) blocks.add(block);
         var ignitions = new LinkedHashSet<Block>();
-        for (Block block : event.getIgnitions()) if (environmental(block,null)) ignitions.add(block);
+        for (Block block : event.getIgnitions()) if (environmental(block,"other-explosion")) ignitions.add(block);
         event.setAffectedBlocks(blocks); event.setIgnitions(ignitions);
     }
 }

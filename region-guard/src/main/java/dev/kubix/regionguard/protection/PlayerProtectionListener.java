@@ -5,6 +5,7 @@ import org.powernukkitx.Player;
 import org.powernukkitx.blockentity.BlockEntity;
 import org.powernukkitx.blockentity.BlockEntityChest;
 import org.powernukkitx.event.inventory.InventoryOpenEvent;
+import org.powernukkitx.event.inventory.InventoryPickupItemEvent;
 import org.powernukkitx.event.EventHandler;
 import org.powernukkitx.event.EventPriority;
 import org.powernukkitx.event.Listener;
@@ -12,6 +13,7 @@ import org.powernukkitx.event.block.BlockBreakEvent;
 import org.powernukkitx.event.block.BlockPlaceEvent;
 import org.powernukkitx.event.player.PlayerBucketEmptyEvent;
 import org.powernukkitx.event.player.PlayerBucketFillEvent;
+import org.powernukkitx.event.player.PlayerDropItemEvent;
 import org.powernukkitx.event.player.PlayerInteractEvent;
 import org.powernukkitx.level.Position;
 
@@ -60,6 +62,26 @@ public final class PlayerProtectionListener implements Listener {
         String flag = action == PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK || action == PlayerInteractEvent.Action.RIGHT_HOLD_BLOCK
                 ? "use" : "interact";
         if (event.getBlock() != null && !allowedInteraction(event.getPlayer(), event.getBlock(), flag)) event.setCancelled();
+    }
+    /** item-pickup / item-drop: WorldGuard semantics — allow by default, deny only on explicit DENY. */
+    private boolean flagAllows(Player player, Position position, String flag) {
+        if (player == null || position == null || position.getLevel() == null) return false;
+        if (player.hasPermission("regionguard.bypass")) return true;
+        return policy.permitsFlag(position.getLevel().getFolderName(),
+                position.getFloorX(), position.getFloorY(), position.getFloorZ(), flag, true);
+    }
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPickup(InventoryPickupItemEvent event) {
+        // Player inventories only; hopper pickup stays with HopperProtectionListener.
+        if (event.getInventory() == null || !(event.getInventory().getHolder() instanceof Player player)) return;
+        if (event.getItem() == null) return;
+        if (!flagAllows(player, event.getItem(), "item-pickup")) event.setCancelled();
+    }
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onDrop(PlayerDropItemEvent event) {
+        Player player = event.getPlayer();
+        if (player == null || player.getLevel() == null) return;
+        if (!flagAllows(player, player, "item-drop")) event.setCancelled();
     }
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onInventoryOpen(InventoryOpenEvent event) {
