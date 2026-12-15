@@ -24,6 +24,11 @@ public final class EnvironmentProtectionListenerTest {
         public TestLevel() { super(null,"","",0,(LevelProviderFactory)null,null); }
         @Override public String getFolderName() { return "world"; }
     }
+    /** Entity stand-in with a safe hasEffect (instances come from unsafe, no ctor runs). */
+    public static class TestMob extends EntityTnt {
+        public TestMob() { super(null, null); }
+        @Override public boolean hasEffect(EffectType type) { return false; }
+    }
     private static sun.misc.Unsafe unsafe;
     private static <T extends Position> T at(Class<T> type, Level level, int x, int y, int z) throws Exception {
         T pos = type.cast(unsafe.allocateInstance(type)); pos.x=x; pos.y=y; pos.z=z; pos.setLevel(level); return pos;
@@ -59,6 +64,20 @@ public final class EnvironmentProtectionListenerTest {
         manager.put(withFlags(r,Map.of("pvp",FlagValue.DENY)));
         var pvp=new EntityDamageByChildEntityEvent(attacker,attacker,player,EntityDamageEvent.DamageCause.PROJECTILE,5);
         l.onDamage(pvp); check(pvp.isCancelled(),"child entity PvP");
+        // mob-damage: players may not harm non-player entities where denied
+        var mob=(TestMob)unsafe.allocateInstance(TestMob.class);
+        mob.x=0; mob.y=10; mob.z=0; mob.setLevel(level);
+        manager.put(withFlags(r,Map.of("mob-damage",FlagValue.DENY)));
+        var mobHit=new EntityDamageByEntityEvent(attacker,mob,EntityDamageEvent.DamageCause.ENTITY_ATTACK,5);
+        l.onDamage(mobHit); check(mobHit.isCancelled(),"mob-damage deny");
+        manager.put(withFlags(r,Map.of("mob-damage",FlagValue.ALLOW)));
+        mobHit=new EntityDamageByEntityEvent(attacker,mob,EntityDamageEvent.DamageCause.ENTITY_ATTACK,5);
+        l.onDamage(mobHit); check(!mobHit.isCancelled(),"mob-damage allow");
+        var mobOut=(TestMob)unsafe.allocateInstance(TestMob.class);
+        mobOut.x=15; mobOut.y=10; mobOut.z=0; mobOut.setLevel(level);
+        manager.put(withFlags(r,Map.of()));
+        mobHit=new EntityDamageByEntityEvent(attacker,mobOut,EntityDamageEvent.DamageCause.ENTITY_ATTACK,5);
+        l.onDamage(mobHit); check(!mobHit.isCancelled(),"mob-damage default allow");
         System.out.println("EnvironmentProtectionListener tests passed");
     }
 }

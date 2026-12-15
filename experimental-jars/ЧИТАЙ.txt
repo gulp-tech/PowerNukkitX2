@@ -1,0 +1,81 @@
+KUBIX PROTECTION PACK — FastEdit + RegionGuard для PowerNukkitX 1.26.70 / 3.0.8
+================================================================================
+
+СОСТАВ
+------
+plugins/FastEdit-1.3.2-protected-experimental.jar
+    SHA-256: 7e7693ad949c390977604c60239df4716eb87ba64f96217a32e82671f0253f0e
+    WorldEdit-часть: //wand, //pos1 [x y z], //pos2 [x y z], //set, //cut,
+    //move, //undo, //redo, //sel, //expand, //outline, //size.
+    Атомарные правки: отклонение целиком, откат при отказе в записи,
+    атомарные undo/redo. Пишет только через зарегистрированный guard
+    (его регистрирует RegionGuard) — без RegionGuard редактирование
+    заблокировано.
+
+plugins/RegionGuard-0.1.0-experimental.jar
+    SHA-256: e685424c6a8473e4dba7aa0aed72a2b51883612885ee2c0fde4c7ac56d3ab080
+    Защита регионов: /rg define, addmember, setpriority, flag...
+    Включён по умолчанию. Флаги: build, block-break, block-place, interact,
+    use, chest-access, pvp, invincible, mob-spawning, mob-damage,
+    creeper-explosion, tnt, fire-spread, lava-fire, water-flow, lava-flow,
+    entry, exit, greeting, farewell.
+
+SETUP-RU.md — полный русский гайд (установка, рецепты, команды, ошибки).
+
+УСТАНОВКА
+---------
+1. Оба JAR из plugins/ — в папку plugins вашего сервера (рядом с
+   powernukkitx.jar).
+2. Java —21 или 25 (решает ядро; сами плагины — байткод Java 21,
+   major 65, работают на обеих версиях).
+3. JVM-флаг --add-opens нашим плагинам НЕ НУЖЕН: обработчики
+   регистрируются через EventBridge (проверено: SERVER_SMOKE_PASSED
+   без флага; старая регистрация без флага падала на defineClass).
+   Сторонним плагинам (LuckPerms, LlamaEconomy, Holograms и т.п.)
+   может понадобиться переменная окружения в панели:
+   JAVA_TOOL_OPTIONS=--add-opens=java.base/java.lang=ALL-UNNAMED
+4. Порт: если хост выдал игровой UDP 19172 — пропишите в pnx.yml:
+
+   network-settings:
+     enableQuery: false        # критично: query занимает udp-порт и ломает вход
+     port: 19172               # ваш порт с панели хостинга
+     signalingMode: builtin
+     signalingPort: 0
+     udpPort: 0
+     handshakeTimeout: 30
+     ice-servers: []
+
+БЫСТРЫЙ СТАРТ
+-------------
+//wand                          — выдать топорик выделения (право fastedit.use)
+//pos1  -487 -64 -526           — угол с координатами (или без аргументов — где стоишь)
+//pos2  513 319 474             — второй угол
+/rg define spawn                — создать регион (op / regionguard.admin)
+/rg addmember spawn ник         — добавить друга (ник онлайн)
+/rg setpriority arena 10        — приоритет (больше = выше; равный -> deny)
+
+Рецепт закрытого спавна:
+/rg flag spawn block-break deny
+/rg flag spawn block-place deny
+/rg flag spawn pvp deny
+/rg flag spawn mob-spawning deny    — мобы не спавнятся
+/rg flag spawn mob-damage deny      — игрокам бить мобов нельзя
+/rg flag spawn greeting Добро пожаловать, {player}!
+
+ПРОВЕРКА ПОСЛЕ УСТАНОВКИ
+------------------------
+1. В консоли при старте: "Event handlers registered: N" у FastEdit и
+   RegionGuard. Строк вида "listener ... failed ... defineClass" быть
+   не должно.
+2. В игре: //wand — выдаёт топорик; в чужом регионе сломать блок —
+   "edit rejected".
+
+ЧЕСТНЫЕ ОГРАНИЧЕНИЯ
+-------------------
+- Не покрывается: диспенсеры, физика мира, потоковые вставки вживую,
+  живые Bedrock-клиенты в наших тестах (проверялось на изолированном
+  сервере с заглушкой игрока).
+- mob-damage отменяет урон, где damager — игрок (прямые удары и снаряды
+  игрока); урон от стихии по мобам не трогает.
+- Приваты заводит админ/модератор (regionguard.admin); игрокам
+  самообслуживание не предусмотрено.

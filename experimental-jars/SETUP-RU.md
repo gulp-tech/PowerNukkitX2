@@ -111,6 +111,8 @@ X от `-487` до `513`, Z от `-526` до `474`, по Y вся высота �
 /rg flag spawn block-break deny
 /rg flag spawn block-place deny
 /rg flag spawn pvp deny
+/rg flag spawn mob-spawning deny
+/rg flag spawn mob-damage deny
 /rg flag spawn greeting Добро пожаловать на спавн, {player}!
 /rg flag spawn farewell Пока, {player}!
 ```
@@ -147,7 +149,7 @@ X от `-487` до `513`, Z от `-526` до `474`, по Y вся высота �
 
 **Полный список state-флагов:**
 `build`, `block-break`, `block-place`, `interact`, `use`, `chest-access`,
-`pvp`, `invincible`, `mob-spawning`, `creeper-explosion`, `tnt`,
+`pvp`, `invincible`, `mob-spawning`, `mob-damage`, `creeper-explosion`, `tnt`,
 `fire-spread`, `lava-fire`, `water-flow`, `lava-flow`, `entry`, `exit`.
 Текстовые: `greeting`, `farewell` (подстановки `{player}`, `{region}`).
 Синтаксис: `/rg flag <регион> <флаг> <allow|deny|unset>`.

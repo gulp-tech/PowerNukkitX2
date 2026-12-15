@@ -143,9 +143,11 @@ PNX_JAR=/path/to/powernukkitx.jar ./region-guard/tests/integration/build.sh
 можно указывать по UUID или по точному имени находящегося в сети игрока.
 
 Доступные state-флаги: `build`, `block-break`, `block-place`, `interact`,
-`use`, `chest-access`, `pvp`, `invincible`, `mob-spawning`,
+`use`, `chest-access`, `pvp`, `invincible`, `mob-spawning`, `mob-damage`,
 `creeper-explosion`, `tnt`, `fire-spread`, `lava-fire`, `water-flow`,
 `lava-flow`, `entry`, `exit`. Текстовые: `greeting`, `farewell`.
+`mob-damage` отменяет урон игрока по не-игровым сущностям (удары и снаряды,
+где damager — игрок) по позиции жертвы; по умолчанию разрешён.
 Использование `/rg flag <регион> <флаг> <allow|deny|unset>`; для текстовых
 флагов значение — текст до конца команды, `unset` удаляет его. Доступны
 подстановки `{player}` и `{region}`. Разрешение `regionguard.bypass` обходит

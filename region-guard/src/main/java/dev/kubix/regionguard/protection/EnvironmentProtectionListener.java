@@ -35,7 +35,14 @@ public final class EnvironmentProtectionListener implements Listener {
     }
     @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
     public void onDamage(EntityDamageEvent event) {
-        if (!(event.getEntity() instanceof Player victim)) return;
+        if (!(event.getEntity() instanceof Player victim)) {
+            // mob-damage: a player may not harm a non-player entity where the flag
+            // is denied at the victim's position. Player-owned projectiles are
+            // covered too: their damager is the player (EntityDamageByChildEntityEvent).
+            if (event instanceof EntityDamageByEntityEvent attack && attack.getDamager() instanceof Player
+                    && valid(event.getEntity()) && !flag(event.getEntity(), "mob-damage", true)) event.setCancelled();
+            return;
+        }
         if (flag(victim,"invincible",false)) { event.setCancelled(); return; }
         if (event instanceof EntityDamageByEntityEvent attack && attack.getDamager() instanceof Player attacker
                 && (!flag(victim,"pvp",true) || !flag(attacker,"pvp",true))) event.setCancelled();

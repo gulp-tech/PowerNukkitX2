@@ -9,7 +9,7 @@ public final class FlagRegistry {
     private final Map<String, Type> flags = new ConcurrentHashMap<>();
     public FlagRegistry() {
         for (String name : List.of("pvp", "build", "block-break", "block-place", "interact", "use", "chest-access",
-                "mob-spawning", "creeper-explosion", "tnt", "fire-spread", "lava-fire", "water-flow", "lava-flow",
+                "mob-spawning", "mob-damage", "creeper-explosion", "tnt", "fire-spread", "lava-fire", "water-flow", "lava-flow",
                 "invincible", "entry", "exit")) register(name, Type.STATE);
         register("greeting", Type.TEXT); register("farewell", Type.TEXT);
     }

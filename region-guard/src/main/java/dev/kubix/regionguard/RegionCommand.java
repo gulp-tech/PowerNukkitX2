@@ -88,7 +88,7 @@ final class RegionCommand {
                 if (type == null) { send(sender,"invalid-flag"); return true; }
                 // Do not let administrators believe that a declared but unimplemented flag protects anything.
                 if (!Set.of("build", "block-break", "block-place", "interact", "use", "chest-access", "pvp", "invincible", "mob-spawning",
-                        "creeper-explosion", "tnt", "fire-spread", "lava-fire", "water-flow", "lava-flow", "entry", "exit", "greeting", "farewell").contains(name)) {
+                        "mob-damage", "creeper-explosion", "tnt", "fire-spread", "lava-fire", "water-flow", "lava-flow", "entry", "exit", "greeting", "farewell").contains(name)) {
                     send(sender,"flag-not-implemented"); return true;
                 }
                 if (value.equalsIgnoreCase("unset")) { states.remove(name); texts.remove(name); }
