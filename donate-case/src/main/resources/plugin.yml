@@ -1,6 +1,6 @@
 name: DonateCase
 main: dev.kubix.donatecase.DonateCasePlugin
-version: 1.0.0
+version: 1.1.0
 api: [3.0.6]
 description: "Donate cases on any block - /donatecase create while looking at a block, right-click to open"
 commands:

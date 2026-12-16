@@ -57,7 +57,8 @@ final class DonateCaseCommand {
                     plugin.reloadConfig();
                     plugin.loadSettings();
                     plugin.reloadCases(); // config + cases/*.yml, без рестарта
-                    player.sendMessage(plugin.msg("reloaded"));
+                    player.sendMessage(plugin.msg("reloaded")
+                            + " §7(DonateCase " + plugin.getDescription().getVersion() + ")");
                     yield true;
                 }
                 default -> {
@@ -292,7 +293,7 @@ final class DonateCaseCommand {
             return true;
         }
         player.sendMessage(plugin.msg("info-head",
-                "case", data.name, "world", data.world,
+                "case", plugin.caseLabel(data), "world", data.world,
                 "x", String.valueOf(data.x), "y", String.valueOf(data.y), "z", String.valueOf(data.z),
                 "count", String.valueOf(data.rewards.size())));
         if (data.animation != null) {
