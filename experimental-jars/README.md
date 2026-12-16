@@ -52,33 +52,6 @@ Java 25). JVM-флаг
 см. `SETUP-RU.md`. Тулчейн сборки без установки JDK — `../tools/bin/`.
 
 
-## DonateCase 1.0.0
-
-Отдельный плагин донат-кейсов: `/donatecase create <название>` смотря на
-блок → `/donatecase add` (предмет в руке) или `/donatecase addcmd <кейс> <вес>
-<команда>` (награды-команды, `%player%`, поле `name` — красивое имя в сообщениях
-вместо `cmd: ...`) → правый клик открывает, левый клик показывает превью наград
-с шансами. 10 анимаций (circle, fireworks, hearts, portal, snow, roulette,
-helix, fountain, **chests** — 4 сундука, игрок выбирает, none), поле `display`
-у кейса («открыл кейс с донатом»), **виртуальные ключи** (`keys.enabled/require`,
-`/donatecase key [give|take …]`, keys.yml, счётчик в персональной голограмме),
-голограмма над кейсом, подсказки команд, `/donatecase reload` перечитывает
-config, **cases/*.yml и keys.yml** без рестарта и отвечает статусом
-(версия, число кейсов, режим ключей; ошибка YAML — явное сообщение, старые
-настройки остаются). Файлы: `config.yml`, `history.log`, `keys.yml`,
-`cases/*.yml` (папка создаётся пустой — готовых кейсов в джаре нет).
-Полное руководство: `DonateCase-RU.md`.
-Проверено: юнит-тесты ядра (включая keys/display) + smoke на реальном сервере
-без `--add-opens` (`DonateCase ready: 0 case(s)`, сгенерированный config
-содержит keys/choice-timeout/new messages).
-Не проверялось на живом Bedrock-клиенте: анимации (включая chests), голограмма
-и её персональный счётчик ключей, виртуальные ключи в игре, подсказки.
-
-SHA-256 DonateCase:
-```
-6ffdd144c54c92786c0ef67fd99f3e5dc3caa28f76695875bcd8a51eddfe7305  DonateCase-1.0.0.jar
-```
-
 SHA-256:
 
 ```

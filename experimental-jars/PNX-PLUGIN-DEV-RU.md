@@ -1,8 +1,8 @@
 # Как писать плагины для этого ядра (PowerNukkitX 3.0.6 / api 3.0.6) — рабочая инструкция
 
-Коротко и по делу: чтобы плагин **реально заработал на сервере**. Референс —
-рабочий плагин DonateCase в этом репо (`donate-case/`): его файлы можно
-копировать как образец.
+Коротко и по делу: чтобы плагин **реально заработал на сервере**. Инструкция
+самодостаточна: готовые листинги ниже копируются в проект как есть
+(примеры-образцы из репо удалены вместе с плагином кейсов).
 
 ## 1. Главные правила новой системы (без этого не будет работать)
 
@@ -29,7 +29,7 @@ myplugin/
   src/main/java/dev/kubix/myplugin/
     MyPlugin.java        # extends PluginBase
     MyListener.java      # implements Listener, методы @EventHandler
-    EventBridge.java     # копия из donate-case (см. §3)
+    EventBridge.java     # мост событий — готовый листинг в §3
   src/main/resources/
     plugin.yml
 ```
@@ -95,12 +95,74 @@ public class MyPlugin extends PluginBase {
 
 ## 3. События: EventBridge (обязательный файл)
 
-Скопируй в свой проект `donate-case/src/main/java/dev/kubix/donatecase/EventBridge.java`
-и помени `package`. Он публично-доступен в репо; назначение — регистрация
-каждого `@EventHandler`-метода через `PluginManager.registerEvent` (приоритеты
-и `ignoreCancelled` работают — фильтр отмены в `RegisteredListener`).
-В лог при загрузке пишется `Event handlers registered: N` — **N должно быть
-больше нуля**, иначе события не подключены.
+`EventBridge` — класс-мост: регистрирует каждый `@EventHandler`-метод через
+`PluginManager.registerEvent` (приоритеты и `ignoreCancelled` работают —
+фильтр отмены в `RegisteredListener`), без defineClass и `--add-opens`.
+Скопируй листинг ниже в проект и помени `package`. В лог при загрузке пишется
+`Event handlers registered: N` — **N должно быть больше нуля**, иначе события
+не подключены.
+
+```java
+package your.package;   // ← поменять на свой
+
+import org.powernukkitx.event.Event;
+import org.powernukkitx.event.EventHandler;
+import org.powernukkitx.event.Listener;
+import org.powernukkitx.plugin.PluginBase;
+import org.powernukkitx.plugin.PluginManager;
+import org.powernukkitx.utils.EventException;
+
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+
+/** Регистрация событий без PluginManager.registerEvents (без --add-opens). */
+final class EventBridge {
+    private EventBridge() {
+    }
+
+    static void register(PluginBase plugin, Listener listener) {
+        PluginManager manager = plugin.getServer().getPluginManager();
+        Set<Method> methods = new HashSet<>();
+        Collections.addAll(methods, listener.getClass().getMethods());
+        Collections.addAll(methods, listener.getClass().getDeclaredMethods());
+        int registered = 0;
+        for (Method method : methods) {
+            EventHandler handler = method.getAnnotation(EventHandler.class);
+            if (handler == null || method.isBridge() || method.isSynthetic()) {
+                continue;
+            }
+            if (method.getParameterCount() != 1) {
+                plugin.getLogger().warning("Handler " + method.getName()
+                        + " skipped: exactly one event parameter required.");
+                continue;
+            }
+            Class<?> type = method.getParameterTypes()[0];
+            if (!Event.class.isAssignableFrom(type)) {
+                plugin.getLogger().warning("Handler " + method.getName()
+                        + " skipped: parameter is not an event.");
+                continue;
+            }
+            method.setAccessible(true);
+            Class<? extends Event> eventClass = type.asSubclass(Event.class);
+            manager.registerEvent(eventClass, listener, handler.priority(), (target, event) -> {
+                try {
+                    method.invoke(target, event);
+                } catch (InvocationTargetException exception) {
+                    Throwable cause = exception.getCause() == null ? exception : exception.getCause();
+                    throw new EventException(cause);
+                } catch (ReflectiveOperationException exception) {
+                    throw new EventException(exception);
+                }
+            }, plugin, handler.ignoreCancelled());
+            registered++;
+        }
+        plugin.getLogger().info("Event handlers registered: " + registered);
+    }
+}
+```
 
 Листенер:
 
@@ -139,8 +201,7 @@ public class MyListener implements Listener {
 ## 4. Команды
 
 - из `plugin.yml` → `onCommand(sender, command, label, args)` в классе плагина
-  (см. §2); разбор аргументов выноси в отдельный класс-помощник (как
-  `DonateCaseCommand`).
+  (см. §2); разбор аргументов выноси в отдельный класс-помощник.
 - права: `permission` в plugin.yml + `sender.hasPermission(...)` в коде.
 - **Подсказки в клиенте Bedrock** (вместо `[args: text]`) — после загрузки
   подменять перегрузки команды:
@@ -168,11 +229,12 @@ if (target != null) {
   `getBoolean`, `getInt`.
 - Свои файлы: `getDataFolder().toPath()` + `java.nio.file.Files`.
 - YAML-данные: `org.yaml.snakeyaml.Yaml` — **из серверного jar**, свой не паковать.
-- Хранилище «файл ↔ объекты» — по образцу
-  `donate-case/.../core/CaseRepository.java` (читает/пишет, пропускает битые
-  файлы, не роняет плагин).
+- Хранилище «файл ↔ объекты»: читай/пиши YAML-файлы, **пропускай битые**
+  (warning в лог и continue), не роняй плагин на исключении.
 - `/mycmd reload` = `reloadConfig()` + перечитать свои файлы + пересобрать
-  состояние; в ответе пиши, что именно перечитано (см. reload DonateCase).
+  состояние; в ответе пиши статус: что перечитано, сколько записей, режимы —
+  и **явное сообщение об ошибке YAML** вместо молчаливого сбоя (reloadConfig
+  при битом YAML бросает исключение — лови и объясняй игроку).
 
 ## 6. Часто нужный API (всё из `org.powernukkitx.*`)
 
@@ -189,7 +251,7 @@ if (target != null) {
 
 ## 7. Сборка и установка
 
-Сборка (как `donate-case/build-local.sh`):
+Сборка:
 
 ```sh
 PNX_JAR=/путь/к/powernukkitx.jar
@@ -225,14 +287,10 @@ jar --create --file build/MyPlugin-1.0.0.jar -C classes .
    и `ignoreCancelled = true` у соседних обработчиков (порядок: HIGH у тебя).
 8. После замены jar — `unload` → копия → `load`, иначе работает старый код.
 
-## 9. Готовые образцы в этом репо
+## 9. Совет по структуре
 
-- `donate-case/src/main/java/dev/kubix/donatecase/EventBridge.java` — мост событий.
-- `.../DonateCasePlugin.java` — каркас: onEnable с try/catch, config, таски,
-  голограммы, reload со статусом, onDisable с уборкой.
-- `.../CaseListener.java` — отмена кликов/лома, приоритеты.
-- `.../DonateCaseCommand.java` — команды + Bedrock-подсказки (hints).
-- `donate-case/src/main/resources/plugin.yml` — эталон plugin.yml.
-- `donate-case/build-local.sh` — сборка; `donate-case/test.sh` — тесты ядра
-  без сервера (чистая логика отдельно от PNX — так и пиши: ядро без PNX-классов
-  покрывается тестами, обвязка — тонкая).
+Образцы-плагины из репо удалены — вся нужная механика уже продемонстрирована
+в §2–§7. Держи ядро логики (веса, хранилища, расчёты) **без PNX-классов** —
+оно покрывается обычными тестами без сервера (javac по «чистым» классам +
+класс с `main`, без JUnit); обвязка (события, команды, вывод) — тонкая
+и подменяемая.
