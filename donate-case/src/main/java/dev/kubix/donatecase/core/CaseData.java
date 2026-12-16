@@ -7,6 +7,8 @@ import java.util.Locale;
 /** One placed case: a block position in a world plus its reward list. */
 public final class CaseData {
     public String name;
+    /** Optional pretty name shown in player-facing messages (Cyrillic ok), e.g. «донат». */
+    public String display;
     public String world;
     public int x;
     public int y;

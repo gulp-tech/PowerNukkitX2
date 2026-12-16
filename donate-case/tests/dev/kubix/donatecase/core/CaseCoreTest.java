@@ -156,6 +156,45 @@ public final class CaseCoreTest {
         check(history.tail(10).equals(List.of("line4", "line5")), "trim keeps last max lines");
         check(Files.exists(tmp.resolve("history.log")), "history file created by the jar");
 
+        // --- display name of a case + display name of a command reward ---
+        check(Reward.command("say hi", 1).describe().startsWith("cmd: "),
+                "unnamed command keeps cmd: description");
+        CaseData named = new CaseData("donate", "world", 11, 79, 51);
+        named.display = "донатом";
+        Reward lord = Reward.command("lp user %player% parent add vlastelin", 7);
+        lord.name = "Властелин";
+        named.rewards.add(lord);
+        check("Властелин".equals(lord.describe()), "command reward describes as its display name");
+        repo.save(named);
+        CaseRepository reloadedNamed = new CaseRepository(tmp.resolve("cases"));
+        reloadedNamed.loadAll();
+        CaseData backNamed = reloadedNamed.byName("donate");
+        check(backNamed != null && "донатом".equals(backNamed.display), "case display round-trips");
+        check(backNamed.rewards.get(0).isCommand(), "still a command reward after name");
+        check("Властелин".equals(backNamed.rewards.get(0).describe()), "command display name round-trips");
+        repo.delete("donate");
+
+        // --- virtual keys store ---
+        KeysStore keys = new KeysStore(tmp.resolve("keys.yml"));
+        keys.add("MUSD38", "donate", 2);
+        keys.add("musd38", "vip", 1);
+        check(keys.get("MUSD38", "donate") == 2, "keys add/get, player name case-insensitive");
+        check(keys.take("MUSD38", "donate", 1), "take within balance");
+        check(keys.get("MUSD38", "donate") == 1, "take reduces balance");
+        check(!keys.take("MUSD38", "donate", 5), "take beyond balance fails and changes nothing");
+        check(keys.get("MUSD38", "donate") == 1, "failed take left balance intact");
+        keys.save();
+        check(Files.exists(tmp.resolve("keys.yml")), "keys file created");
+        KeysStore keysBack = new KeysStore(tmp.resolve("keys.yml"));
+        keysBack.load();
+        check(keysBack.get("MUSD38", "donate") == 1 && keysBack.get("MUSD38", "vip") == 1,
+                "keys persist across reload");
+        check(keysBack.get("nobody", "donate") == 0, "missing player has zero keys");
+        check(keysBack.all("MUSD38").size() == 2, "all() lists the player's keys");
+        keysBack.add("MUSD38", "donate", -1);
+        check(keysBack.get("MUSD38", "donate") == 0, "add with negative delta removes");
+        check(keysBack.all("MUSD38").size() == 1, "empty balance drops the entry");
+
         System.out.println("CaseCoreTest passed");
     }
 }

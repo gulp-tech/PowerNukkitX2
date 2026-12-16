@@ -1,33 +1,41 @@
 # Готовый кейс «donate» — файл положить в plugins/DonateCase/cases/donate.yml
 # Координаты: создай кейс в игре (/donatecase create donate, глядя на блок) —
 # потом вставь в созданный файл этот блок rewards, сохранив СВОИ world/x/y/z.
-# После правки файла — рестарт сервера.
+# После правки файла — /donatecase reload.
 
 name: donate
+display: донатом     # как кейс называется в сообщениях: «открыл кейс с донатом»
 world: world    # ← сверь с созданным файлом
 x: 0            # ← подставь свои координаты
 y: 64
 z: 0
-animation: fireworks   # варианты: circle | fireworks | hearts | portal | none
+animation: chests    # 4 сундука вокруг кейса, игрок выбирает один (или circle | fireworks | ...)
 rewards:
 - type: command
   command: "lp user %player% parent add stranik"
+  name: Странник     # показывается в сообщении вместо текста команды
   weight: 20
 - type: command
   command: "lp user %player% parent add baron"
+  name: Барон
   weight: 18
 - type: command
   command: "lp user %player% parent add geroj"
+  name: Герой
   weight: 15
 - type: command
   command: "lp user %player% parent add titan"
+  name: Титан
   weight: 13
 - type: command
   command: "lp user %player% parent add legenda"
+  name: Легенда
   weight: 10
 - type: command
   command: "lp user %player% parent add imperator"
+  name: Император
   weight: 8
 - type: command
   command: "lp user %player% parent add vlastelin"
+  name: Властелин
   weight: 6

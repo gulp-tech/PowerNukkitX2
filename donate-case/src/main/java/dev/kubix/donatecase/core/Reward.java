@@ -49,7 +49,11 @@ public final class Reward {
 
     /** Human-readable description used in messages and history. */
     public String describe() {
-        if (isCommand()) return "cmd: " + command;
+        if (isCommand()) {
+            // Custom display name (e.g. "Властелин") hides the raw command in chat.
+            if (name != null && !name.isEmpty()) return name;
+            return "cmd: " + command;
+        }
         String base = (name == null || name.isEmpty()) ? id : name;
         return base + " x" + Math.max(1, count);
     }

@@ -3,9 +3,12 @@ package dev.kubix.donatecase;
 import dev.kubix.donatecase.core.CaseData;
 import dev.kubix.donatecase.core.CaseRepository;
 import dev.kubix.donatecase.core.HistoryLog;
+import dev.kubix.donatecase.core.KeysStore;
 import dev.kubix.donatecase.core.Reward;
 import dev.kubix.donatecase.core.RewardPicker;
 import org.powernukkitx.Player;
+import org.powernukkitx.block.Block;
+import org.powernukkitx.block.BlockID;
 import org.powernukkitx.command.Command;
 import org.powernukkitx.command.CommandSender;
 import org.powernukkitx.item.Item;
@@ -30,8 +33,11 @@ import org.powernukkitx.utils.Config;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
@@ -47,6 +53,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class DonateCasePlugin extends PluginBase {
     private CaseRepository repository;
     private HistoryLog history;
+    private KeysStore keys;
     private DonateCaseCommand command;
 
     private int cooldownSeconds;
@@ -59,15 +66,27 @@ public final class DonateCasePlugin extends PluginBase {
     private int hologramInterval;
     private String hologramText;
     private int historyLimit;
+    private boolean keysEnabled;
+    private boolean keysRequire;
+    private int choiceTimeoutSeconds;
 
     private final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
+    /** Hologram particles keyed by {@code caseName + NUL + viewerUuid} (per-player text). */
     private final Map<String, FloatingTextParticle> holograms = new ConcurrentHashMap<>();
     private TaskHandler hologramTask;
+    /** One active «4 chests» minigame at a time; others fall back to a normal animation. */
+    private ChoiceGame choiceGame;
 
     /** Fallbacks for keys that an older config.yml on disk may not contain yet. */
     private static final Map<String, String> BUILTIN_MESSAGES = Map.of(
             "preview-head", "§eКейс {case} — награды и шансы:",
-            "preview-entry", "§7{index}. {reward} — §e{chance}%");
+            "preview-entry", "§7{index}. {reward} — §e{chance}%",
+            "choice-wait", "§6[Кейс] §r§eПоявились 4 сундука — выбери один! (§7{case}§e)",
+            "no-key", "§6[Кейс] §r§cНет ключей от кейса {case}.",
+            "key-given", "§6[Кейс] §r§aВыдано ключей: {count} × {case} → {player}",
+            "key-taken", "§6[Кейс] §r§aСнято ключей: {count} × {case} → {player}",
+            "key-own", "§6[Кейс] §r§7{case}: §f{count}",
+            "key-none", "§6[Кейс] §r§7У тебя нет ключей.");
     private String msgTemplate(String key) {
         String text = getConfig().getString("messages." + key, null);
         if (text == null || text.isEmpty()) {
@@ -104,6 +123,8 @@ public final class DonateCasePlugin extends PluginBase {
                 getLogger().warning("Case file skipped (broken or invalid): " + skipped);
             }
             history = new HistoryLog(getDataFolder().toPath().resolve("history.log"));
+            keys = new KeysStore(getDataFolder().toPath().resolve("keys.yml"));
+            keys.load();
             loadSettings();
             history.trim(historyLimit);
             command = new DonateCaseCommand(this);
@@ -126,6 +147,11 @@ public final class DonateCasePlugin extends PluginBase {
             hologramTask = null;
         }
         hideAllHolograms();
+        // возвращаем временные сундуки активной мини-игры
+        if (choiceGame != null) {
+            restoreBlocks(choiceGame);
+            choiceGame = null;
+        }
     }
 
     /** Reads tuning keys from config.yml; called at enable and on {@code /donatecase reload}. */
@@ -139,8 +165,20 @@ public final class DonateCasePlugin extends PluginBase {
         soundWin = config.getString("sound-win", "random.levelup");
         hologramEnabled = config.getBoolean("hologram.enabled", true);
         hologramInterval = Math.max(10, config.getInt("hologram.interval", 20));
-        hologramText = config.getString("hologram.text", "§6{case}§r\n§eНажми, чтобы открыть");
+        hologramText = config.getString("hologram.text", "§6Кейс§r\n§eНажми, чтобы открыть");
         historyLimit = Math.max(10, config.getInt("history-limit", 2000));
+        keysEnabled = config.getBoolean("keys.enabled", true);
+        keysRequire = config.getBoolean("keys.require", false);
+        choiceTimeoutSeconds = Math.max(3, config.getInt("choice-timeout-seconds", 15));
+    }
+
+    /** Player-facing case name: {@code display} (e.g. «донат») when set, else the id. */
+    String caseLabel(CaseData data) {
+        return data.display != null && !data.display.isEmpty() ? data.display : data.name;
+    }
+
+    KeysStore keys() {
+        return keys;
     }
 
     /** Rebuilds the Bedrock command overloads (hints) and pushes them to everyone online. */
@@ -184,6 +222,19 @@ public final class DonateCasePlugin extends PluginBase {
         }
         cooldowns.put(player.getUniqueId(), now);
 
+        // Виртуальные ключи: при keys.require открытие тратит один ключ.
+        if (keysEnabled && keysRequire) {
+            if (!keys.take(player.getName(), data.name, 1)) {
+                player.sendMessage(msg("no-key", "case", caseLabel(data)));
+                return;
+            }
+            try {
+                keys.save();
+            } catch (IOException e) {
+                throw new IllegalArgumentException("keys.yml: " + e.getMessage(), e);
+            }
+        }
+
         Reward reward = RewardPicker.pick(data.rewards, ThreadLocalRandom.current());
         if (reward == null) {
             player.sendMessage(msg("empty-case"));
@@ -194,7 +245,9 @@ public final class DonateCasePlugin extends PluginBase {
         if (sounds && !soundOpen.isEmpty()) {
             level.addSound(caseCenter(data, level), soundOpen, 1f, 1f);
         }
-        playAnimation(resolveAnimation(data), level, data,
+        String style = resolveAnimation(data);
+        if ("chests".equals(style) && startChoiceGame(player, data, reward)) return;
+        playAnimation(style, level, data,
                 () -> deliver(player, data, reward));
     }
 
@@ -202,7 +255,7 @@ public final class DonateCasePlugin extends PluginBase {
         String style = data.animation != null ? data.animation : animationDefault;
         style = style.toLowerCase(Locale.ROOT);
         return switch (style) {
-            case "circle", "fireworks", "hearts", "portal", "snow", "roulette", "helix", "fountain" -> style;
+            case "circle", "fireworks", "hearts", "portal", "snow", "roulette", "helix", "fountain", "chests" -> style;
             default -> "none";
         };
     }
@@ -232,7 +285,7 @@ public final class DonateCasePlugin extends PluginBase {
             player.sendMessage(msg("empty-case"));
             return;
         }
-        player.sendMessage(msg("preview-head", "case", data.name));
+        player.sendMessage(msg("preview-head", "case", caseLabel(data)));
         long total = 0;
         for (Reward reward : data.rewards) total += reward.effectiveWeight();
         int index = 1;
@@ -284,7 +337,7 @@ public final class DonateCasePlugin extends PluginBase {
         if (online) {
             player.sendMessage(msg("opened",
                     "player", player.getName(),
-                    "case", data.name,
+                    "case", caseLabel(data),
                     "reward", reward.describe()));
         }
     }
@@ -461,55 +514,195 @@ public final class DonateCasePlugin extends PluginBase {
             text = hologramText;
         }
         if (text == null || text.isEmpty()) return null;
-        return text.replace("{case}", data.name);
+        return text.replace("{case}", caseLabel(data));
     }
 
+    /**
+     * Per-viewer floating text: every player in range gets their OWN particle, so
+     * the optional «Ключи: N» line shows that player's key count. Particles whose
+     * viewer left the range or the server are hidden and dropped next tick.
+     */
     private void updateHolograms() {
+        Set<String> active = new HashSet<>();
+        double maxSq = 32 * 32;
         for (CaseData data : repository.all()) {
-            String text = hologramText(data);
-            if (text == null) {
-                hideHologram(data.name);
-                continue;
-            }
+            String base = hologramText(data);
+            if (base == null) continue;
             Level level = caseLevel(data);
             if (level == null) continue;
             Position pos = new Position(data.x + 0.5, data.y + 1.75, data.z + 0.5, level);
-            FloatingTextParticle particle = holograms.get(data.name);
-            if (particle != null
-                    && (particle.x != pos.x || particle.y != pos.y || particle.z != pos.z)) {
-                hideHologram(data.name); // case file moved: rebuild
-                particle = null;
-            }
-            if (particle == null) {
-                particle = new FloatingTextParticle(
-                        new Location(pos.x, pos.y, pos.z, level), text);
-                holograms.put(data.name, particle);
-            } else if (!text.equals(particle.getTitle())) {
-                particle.setText(text);
-            }
-            double maxSq = 32 * 32;
             for (Player viewer : level.getPlayers().values()) {
                 double dx = viewer.x - pos.x, dy = viewer.y - pos.y, dz = viewer.z - pos.z;
-                if (dx * dx + dy * dy + dz * dz <= maxSq) {
-                    level.addParticle(particle, viewer);
+                if (dx * dx + dy * dy + dz * dz > maxSq) continue;
+                String text = base;
+                if (keysEnabled) {
+                    text = text + "\n§7Ключи: §f" + keys.get(viewer.getName(), data.name);
                 }
+                String key = data.name + '\u0000' + viewer.getUniqueId();
+                active.add(key);
+                FloatingTextParticle particle = holograms.get(key);
+                if (particle != null
+                        && (particle.x != pos.x || particle.y != pos.y || particle.z != pos.z)) {
+                    hideParticle(particle);
+                    holograms.remove(key);
+                    particle = null; // case file moved: rebuild
+                }
+                if (particle == null) {
+                    particle = new FloatingTextParticle(
+                            new Location(pos.x, pos.y, pos.z, level), text);
+                    holograms.put(key, particle);
+                } else if (!text.equals(particle.getTitle())) {
+                    particle.setText(text); // ключи изменились — текст обновляется на месте
+                }
+                level.addParticle(particle, viewer);
+            }
+        }
+        for (String key : new ArrayList<>(holograms.keySet())) {
+            if (!active.contains(key)) {
+                hideParticle(holograms.remove(key));
             }
         }
     }
 
-    /** Removes a case's floating text (delete / hologram off / text change). */
+    /** Removes this case's floating text for every viewer (delete / hologram off / text change). */
     void hideHologram(String caseName) {
-        FloatingTextParticle particle = holograms.remove(caseName);
-        if (particle != null) {
-            try {
-                particle.setInvisible();
-            } catch (Throwable ignored) {
-                // Best effort: the text disappears on its own when the chunk reloads.
+        String prefix = caseName + '\u0000';
+        for (String key : new ArrayList<>(holograms.keySet())) {
+            if (key.startsWith(prefix)) {
+                hideParticle(holograms.remove(key));
             }
+        }
+    }
+
+    private void hideParticle(FloatingTextParticle particle) {
+        if (particle == null) return;
+        try {
+            particle.setInvisible();
+        } catch (Throwable ignored) {
+            // Best effort: the text disappears on its own when the chunk reloads.
         }
     }
 
     private void hideAllHolograms() {
-        for (String name : holograms.keySet().toArray(new String[0])) hideHologram(name);
+        for (String key : new ArrayList<>(holograms.keySet())) {
+            hideParticle(holograms.remove(key));
+        }
+    }
+
+    // ------------------------------------------------- choice game («4 сундука»)
+
+    private static final class ChoiceGame {
+        final CaseData data;
+        final Reward reward;
+        final String world;
+        final Position[] positions;
+        final Block[] originals;
+        final Player opener;
+
+        ChoiceGame(CaseData data, Reward reward, String world,
+                   Position[] positions, Block[] originals, Player opener) {
+            this.data = data;
+            this.reward = reward;
+            this.world = world;
+            this.positions = positions;
+            this.originals = originals;
+            this.opener = opener;
+        }
+    }
+
+    /**
+     * Ставит 4 реальных сундука вокруг кейса (смещения ±2 по X/Z, Y = кейса);
+     * игрок выбирает один — выдаётся заранее выбранная награда. false → одна из
+     * позиций занята, нет мира или уже идёт другая игра — вызывающий рисует
+     * обычную анимацию (fallback).
+     */
+    private boolean startChoiceGame(Player player, CaseData data, Reward reward) {
+        if (choiceGame != null) return false;
+        Level level = caseLevel(data);
+        if (level == null) return false;
+        int[][] offsets = {{2, 0}, {-2, 0}, {0, 2}, {0, -2}};
+        Position[] positions = new Position[4];
+        Block[] originals = new Block[4];
+        for (int i = 0; i < 4; i++) {
+            int x = data.x + offsets[i][0], z = data.z + offsets[i][1];
+            Position pos = new Position(x + 0.5, data.y, z + 0.5, level);
+            Block block = level.getBlock(pos);
+            if (!block.isAir()) return false; // место занято — fallback на обычную анимацию
+            positions[i] = pos;
+            originals[i] = block;
+        }
+        for (Position pos : positions) {
+            // РЕАЛЬНЫЕ блоки: событие клика в PNX приходит только по настоящим блокам
+            level.setBlock(pos, Block.get(BlockID.CHEST, level,
+                    pos.getFloorX(), pos.getFloorY(), pos.getFloorZ()));
+        }
+        choiceGame = new ChoiceGame(data, reward, data.world, positions, originals, player);
+        player.sendMessage(msg("choice-wait", "case", caseLabel(data)));
+        getServer().getScheduler().scheduleDelayedTask(this, () -> {
+            ChoiceGame game = choiceGame;
+            if (game != null && game.opener.getUniqueId().equals(player.getUniqueId())) {
+                resolveChoice(-1); // таймаут: сундуки исчезают, награда без выбора
+            }
+        }, Math.max(1, choiceTimeoutSeconds) * 20);
+        return true;
+    }
+
+    /** true = клик обработан (выбор сделан, сундуки исчезли, награда выдана). */
+    boolean handleChoiceClick(Player player, String world, int x, int y, int z) {
+        ChoiceGame game = choiceGame;
+        if (game == null || !game.world.equals(world)
+                || !game.opener.getUniqueId().equals(player.getUniqueId())) {
+            return false;
+        }
+        for (int i = 0; i < game.positions.length; i++) {
+            Position pos = game.positions[i];
+            if (pos.getFloorX() == x && pos.getFloorY() == y && pos.getFloorZ() == z) {
+                resolveChoice(i);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** true = блок принадлежит активной мини-игре (ломать его нельзя). */
+    boolean isChoiceBlock(String world, int x, int y, int z) {
+        ChoiceGame game = choiceGame;
+        if (game == null || !game.world.equals(world)) return false;
+        for (Position pos : game.positions) {
+            if (pos.getFloorX() == x && pos.getFloorY() == y && pos.getFloorZ() == z) return true;
+        }
+        return false;
+    }
+
+    /** chosenIndex -1 = таймаут: сундуки исчезают, награда выдаётся без выбора. */
+    private void resolveChoice(int chosenIndex) {
+        ChoiceGame game = choiceGame;
+        if (game == null) return;
+        choiceGame = null;
+        restoreBlocks(game);
+        Level level = caseLevel(game.data);
+        if (level != null) {
+            Position center = caseCenter(game.data, level);
+            if (sounds && !soundWin.isEmpty()) {
+                level.addSound(center, soundWin, 1f, 1.2f);
+            }
+            if (particles && chosenIndex >= 0) {
+                Position chosen = game.positions[chosenIndex];
+                level.addParticle(new ExplodeParticle(chosen));
+                level.addParticle(new FlameParticle(chosen));
+            }
+        }
+        deliver(game.opener, game.data, game.reward);
+    }
+
+    private void restoreBlocks(ChoiceGame game) {
+        Level level = caseLevel(game.data);
+        if (level == null) return;
+        for (int i = 0; i < game.positions.length; i++) {
+            try {
+                level.setBlock(game.positions[i], game.originals[i]);
+            } catch (Throwable ignored) {
+            }
+        }
     }
 }

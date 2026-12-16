@@ -127,9 +127,11 @@ public final class CaseRepository {
                             rm.get("name") instanceof String n ? n : "", asInt(rm.get("weight")));
                 }
                 if (rm.get("type") instanceof String t) reward.type = t;
+                if (rm.get("name") instanceof String n && !n.isBlank()) reward.name = n;
                 data.rewards.add(reward);
             }
         }
+        if (map.get("display") instanceof String d && !d.isBlank()) data.display = d;
         if (map.get("animation") instanceof String a && !a.isBlank()) data.animation = a;
         if (map.get("hologram") instanceof String h) data.hologram = h;
         return data;
@@ -148,6 +150,7 @@ public final class CaseRepository {
             rm.put("type", reward.type);
             if (reward.isCommand()) {
                 rm.put("command", reward.command);
+                if (reward.name != null && !reward.name.isEmpty()) rm.put("name", reward.name);
             } else {
                 rm.put("id", reward.id);
                 rm.put("meta", reward.meta);
@@ -158,6 +161,7 @@ public final class CaseRepository {
             rewards.add(rm);
         }
         map.put("rewards", rewards);
+        if (data.display != null) map.put("display", data.display);
         if (data.animation != null) map.put("animation", data.animation);
         if (data.hologram != null) map.put("hologram", data.hologram);
         return map;

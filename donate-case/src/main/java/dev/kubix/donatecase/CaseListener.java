@@ -36,7 +36,14 @@ public final class CaseListener implements Listener {
         if (player == null || player.getLevel() == null) return;
         CaseData data = plugin.cases().byPos(player.getLevel().getFolderName(),
                 block.getFloorX(), block.getFloorY(), block.getFloorZ());
-        if (data == null) return;
+        if (data == null) {
+            // клик по сундуку активной мини-игры «4 сундука» = выбор
+            if (right && plugin.handleChoiceClick(player, player.getLevel().getFolderName(),
+                    block.getFloorX(), block.getFloorY(), block.getFloorZ())) {
+                event.setCancelled(true); // ванильный сундук мини-игры не открываем
+            }
+            return;
+        }
         event.setCancelled(true);
         if (action == PlayerInteractEvent.Action.LEFT_CLICK_BLOCK) {
             plugin.preview(player, data);   // левый клик — список наград с шансами
@@ -51,7 +58,14 @@ public final class CaseListener implements Listener {
         if (block == null || block.getLevel() == null) return;
         CaseData data = plugin.cases().byPos(block.getLevel().getFolderName(),
                 block.getFloorX(), block.getFloorY(), block.getFloorZ());
-        if (data == null) return;
+        if (data == null) {
+            // сундуки мини-игры «4 сундука» ломать нельзя (молча)
+            if (plugin.isChoiceBlock(block.getLevel().getFolderName(),
+                    block.getFloorX(), block.getFloorY(), block.getFloorZ())) {
+                event.setCancelled(true);
+            }
+            return;
+        }
         event.setCancelled(true);
         // Ломатель без прав получает молчаливую отмену; подсказка — только админу.
         if (event.getPlayer() != null && event.getPlayer().hasPermission("donatecase.admin")) {

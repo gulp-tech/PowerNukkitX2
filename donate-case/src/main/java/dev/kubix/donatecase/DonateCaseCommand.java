@@ -19,7 +19,7 @@ import java.util.Map;
 /** All {@code /donatecase} subcommands. Player-only, {@code donatecase.admin}. */
 final class DonateCaseCommand {
     private static final String[] ANIMATIONS = {"circle", "fireworks", "hearts", "portal",
-            "snow", "roulette", "helix", "fountain", "none", "default"};
+            "snow", "roulette", "helix", "fountain", "chests", "none", "default"};
 
     private final DonateCasePlugin plugin;
 
@@ -52,6 +52,7 @@ final class DonateCaseCommand {
                 case "anim" -> animation(player, args);
                 case "hologram" -> hologram(player, args);
                 case "history" -> history(player, args);
+                case "key" -> key(player, args);
                 case "reload" -> {
                     plugin.reloadConfig();
                     plugin.loadSettings();
@@ -318,6 +319,63 @@ final class DonateCaseCommand {
         return true;
     }
 
+    /**
+     * Виртуальные ключи: без аргументов — свои ключи; {@code key give|take <player> <case> <n>}
+     * — выдать/снять (запись сразу в keys.yml).
+     */
+    private boolean key(Player player, String[] args) {
+        if (args.length == 1) { // свои ключи
+            var all = plugin.keys().all(player.getName());
+            if (all.isEmpty()) {
+                player.sendMessage(plugin.msg("key-none"));
+                return true;
+            }
+            for (var entry : all.entrySet()) {
+                player.sendMessage(plugin.msg("key-own",
+                        "case", entry.getKey(),
+                        "count", String.valueOf(entry.getValue())));
+            }
+            return true;
+        }
+        if (args.length < 2
+                || !(args[1].equalsIgnoreCase("give") || args[1].equalsIgnoreCase("take"))) {
+            sendUsage(player);
+            return true;
+        }
+        if (args.length < 5) {
+            sendUsage(player);
+            return true;
+        }
+        boolean give = args[1].equalsIgnoreCase("give");
+        String target = args[2];
+        String caseId = CaseData.normalizeName(args[3]);
+        if (!CaseData.isValidName(caseId) || plugin.cases().byName(caseId) == null) {
+            player.sendMessage(plugin.msg("not-found", "case", caseId));
+            return true;
+        }
+        int count;
+        try {
+            count = Integer.parseInt(args[4]);
+            if (count < 1) throw new NumberFormatException();
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("количество должно быть целым числом >= 1");
+        }
+        if (give) {
+            plugin.keys().add(target, caseId, count);
+        } else if (!plugin.keys().take(target, caseId, count)) {
+            player.sendMessage(plugin.msg("no-key", "case", caseId));
+            return true;
+        }
+        try {
+            plugin.keys().save();
+        } catch (java.io.IOException e) {
+            throw new IllegalArgumentException("keys.yml: " + e.getMessage(), e);
+        }
+        player.sendMessage(plugin.msg(give ? "key-given" : "key-taken",
+                "player", target, "case", caseId, "count", String.valueOf(count)));
+        return true;
+    }
+
     private boolean history(Player player, String[] args) {
         int n = 10;
         if (args.length >= 2) {
@@ -387,6 +445,14 @@ final class DonateCaseCommand {
         overloads.put("history", new CommandParameter[]{
                 CommandParameter.newEnum("action", false, "history"),
                 CommandParameter.newType("count", true, CommandParamType.INT)});
+        overloads.put("key", new CommandParameter[]{
+                CommandParameter.newEnum("action", false, "key")});
+        overloads.put("keyOp", new CommandParameter[]{
+                CommandParameter.newEnum("action", false, "key"),
+                CommandParameter.newEnum("op", false, new String[]{"give", "take"}),
+                CommandParameter.newType("player", false, CommandParamType.ID),
+                nameParam(hasCases, caseValues),
+                CommandParameter.newType("count", false, CommandParamType.INT)});
         overloads.put("misc", new CommandParameter[]{
                 CommandParameter.newEnum("action", false, new String[]{"list", "reload", "help"})});
         target.setCommandParameters(overloads);
