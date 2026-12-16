@@ -69,7 +69,7 @@ hearts, portal, snow, roulette, helix, fountain, none), голограмма н�
 
 SHA-256 DonateCase:
 ```
-2fb995c43af17c1d4f2834af01c354e94c1e6af497c45a0ae90a3ca9a17a35ff  DonateCase-1.0.0.jar
+2af2b63c4c6c12d3f6016262debd5a816ed7184fa6cf5181912a115ceaced3a5  DonateCase-1.0.0.jar
 ```
 
 SHA-256:
