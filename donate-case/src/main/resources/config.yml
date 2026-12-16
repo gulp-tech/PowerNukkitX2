@@ -1,0 +1,43 @@
+# DonateCase — настройки (файл создаётся плагином при первом старте)
+# Кейсы хранятся отдельно: plugins/DonateCase/cases/*.yml — они появляются
+# только когда админ создаёт кейс в игре.
+
+# Кулдаун между открытиями, секунд (0 — без кулдауна)
+cooldown-seconds: 3
+
+# Частицы при открытии
+particles: true
+
+# Звуки: открытие и выпадение награды (имена звуков Bedrock)
+sound-open: "random.pop"
+sound-win: "random.levelup"
+
+# Сколько последних строк истории хранить в history.log
+history-limit: 2000
+
+# Сообщения. Плейсхолдеры: {player} {case} {reward} {index} {total} {count}
+# {world} {x} {y} {z} {chance} {seconds}
+messages:
+  usage: "§e/donatecase <create|delete|add|remove|list|info|history|reload>"
+  no-permission: "§cНет прав."
+  player-only: "§cКоманда доступна только игроку."
+  bad-name: "§cНазвание: 1-32 символа a-z, 0-9, _ или -."
+  exists: "§cКейс {case} уже существует."
+  created: "§aКейс {case} создан на {world} {x},{y},{z}. Добавьте награду в руку: /donatecase add {case}"
+  not-found: "§cКейс {case} не найден."
+  deleted: "§aКейс {case} удалён."
+  no-target: "§cПосмотрите на блок (дальше 8 блоков)."
+  no-item: "§cВозьмите награду в руку."
+  reward-added: "§aНаграда добавлена ({index}): {reward}"
+  reward-removed: "§aНаграда удалена: {reward}"
+  bad-index: "§cНеверный номер награды."
+  empty-case: "§cВ кейсе пока нет наград — /donatecase add <название> с предметом в руке."
+  cooldown: "§eПодождите {seconds} сек."
+  opened: "§6{player}§e открыл кейс §6{case}§e — выпало: §f{reward}"
+  protected: "§cЭто кейс {case}. Удалить его: /donatecase delete {case}"
+  list-empty: "§7Кейсов нет. Создайте: /donatecase create <название> (смотря на блок)."
+  list-entry: "§e{case} §7— {world} {x},{y},{z}, наград: {count}"
+  info-head: "§e{case} §7({world} {x},{y},{z}), наград: {count}"
+  info-entry: "§7{index}. {reward} — §e{chance}%"
+  history-empty: "§7История открытий пуста."
+  reloaded: "§aКонфиг DonateCase перезагружен."

@@ -51,6 +51,22 @@ Java 25). JVM-флаг
 плагинам (LuckPerms, LlamaEconomy и т.п.) он может всё ещё требоваться —
 см. `SETUP-RU.md`. Тулчейн сборки без установки JDK — `../tools/bin/`.
 
+
+## DonateCase 1.0.0
+
+Отдельный плагин донат-кейсов: `/donatecase create <название>` смотря на
+блок → `/donatecase add` с предметом в руке → правый клик открывает кейс.
+Файлы: `config.yml`, `history.log`, `cases/*.yml` (папка создаётся пустой —
+готовых кейсов в джаре нет). Полное руководство: `DonateCase-RU.md`.
+Проверено: юнит-тесты ядра + smoke на реальном сервере без `--add-opens`
+(`DonateCase ready: 0 case(s)`, `Event handlers registered: 2`).
+Не проверялось на живом Bedrock-клиенте: открытие кейса рукой.
+
+SHA-256 DonateCase:
+```
+1f0f9ea2eb3764f62b5b528e733abda1c02f290c1181271de92d8439b7fec9c0  DonateCase-1.0.0.jar
+```
+
 SHA-256:
 
 ```
