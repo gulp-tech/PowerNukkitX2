@@ -246,7 +246,10 @@ public final class DonateCasePlugin extends PluginBase {
             level.addSound(caseCenter(data, level), soundOpen, 1f, 1f);
         }
         String style = resolveAnimation(data);
-        if ("chests".equals(style) && startChoiceGame(player, data, reward)) return;
+        if ("chests".equals(style)) {
+            if (startChoiceGame(player, data, reward)) return;
+            style = "circle"; // места заняты/идёт чужая игра — обычная анимация вместо пустоты
+        }
         playAnimation(style, level, data,
                 () -> deliver(player, data, reward));
     }

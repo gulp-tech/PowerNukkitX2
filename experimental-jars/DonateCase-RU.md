@@ -1,6 +1,6 @@
 # Kubix DonateCase v2 — инструкция (RU)
 
-**JAR:** `DonateCase-1.0.0.jar` (sha256 `92c1210b31fb921e4eff6efe56de9da27a01dd04b42ec1b07bc808b96401131a`)
+**JAR:** `DonateCase-1.0.0.jar` (sha256 `189fc6d39c908c5988756cfc7408b617424b070c531e6461c5fcdc6277c19c21`)
 **Совместимость:** ядро PowerNukkitX (в проекте — PNX 26.70), без Java-агентов и `--add-opens`.
 
 Донат-кейсы на **любом блоке**: награды-предметы и награды-команды (например, от LuckPerms),
