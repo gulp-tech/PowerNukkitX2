@@ -1,0 +1,71 @@
+# DonateCase — настройки (файл создаётся плагином при первом старте)
+# Кейсы хранятся отдельно: plugins/DonateCase/cases/*.yml — они появляются
+# только когда админ создаёт кейс в игре. Всё здесь кастомизируется,
+# сообщения — в блоке messages внизу.
+# Правки применяются: /donatecase reload (конфиг И кейсы, без рестарта).
+
+# Кулдаун между открытиями, секунд (0 — без кулдауна)
+cooldown-seconds: 3
+
+# Общие эффекты
+particles: true
+sounds: true
+
+# Звуки: открытие и выпадение награды (имена звуков Bedrock)
+sound-open: "random.pop"
+sound-win: "random.levelup"
+
+# Анимация открытия.
+# circle | fireworks | hearts | portal | snow | roulette | helix | fountain | none
+# (для конкретного кейса: /donatecase anim <кейс> <тип|default>)
+animation:
+  default: circle
+
+# Голограмма над кейсом (плавающий текст). Включается для всех кейсов,
+# у каждого кейса своя: /donatecase hologram <кейс> <текст|off|default>
+hologram:
+  enabled: true
+  interval: 20            # тики между обновлениями (20 = 1 сек)
+  text: "§6{case}§r\n§eНажми, чтобы открыть"
+
+# Сколько последних строк истории хранить в history.log
+history-limit: 2000
+
+# Сообщения. Плейсхолдеры: {player} {case} {reward} {index} {total} {count}
+# {world} {x} {y} {z} {chance} {seconds} {style} {text}
+messages:
+  usage: "§6[DonateCase] §r§e/donatecase <create|add|addcmd|remove|delete|list|info|anim|hologram|history|reload|help>"
+  no-permission: "§6[DonateCase] §r§cНет прав."
+  player-only: "§6[DonateCase] §r§cКоманда доступна только игроку."
+  bad-name: "§6[DonateCase] §r§cНазвание: 1-32 символа a-z, 0-9, _ или -."
+  exists: "§6[DonateCase] §r§cКейс {case} уже существует."
+  created: "§6[DonateCase] §r§aКейс {case} создан на {world} {x},{y},{z}. Награды: /donatecase add {case} (предмет в руке) или /donatecase addcmd {case} <вес> <команда>"
+  not-found: "§6[DonateCase] §r§cКейс {case} не найден."
+  deleted: "§6[DonateCase] §r§aКейс {case} удалён."
+  no-target: "§6[DonateCase] §r§cПосмотрите на блок (дальше 8 блоков)."
+  no-item: "§6[DonateCase] §r§cВозьмите награду в руку."
+  reward-added: "§6[DonateCase] §r§aНаграда добавлена ({index}): {reward}"
+  reward-removed: "§6[DonateCase] §r§aНаграда удалена: {reward}"
+  reward-failed: "§6[DonateCase] §r§cНе удалось выполнить команду награды (подробности в консоли)."
+  bad-index: "§6[DonateCase] §r§cНеверный номер награды."
+  empty-case: "§6[DonateCase] §r§cВ кейсе пока нет наград — /donatecase add <название> с предметом в руке."
+  cooldown: "§6[DonateCase] §r§eПодождите {seconds} сек."
+  opened: "§6[DonateCase] §r§6{player}§e открыл кейс §6{case}§e — выпало: §f{reward}"
+  protected: "§6[DonateCase] §r§cЭто кейс {case}. Удалить его: /donatecase delete {case}"
+  list-empty: "§6[DonateCase] §r§7Кейсов нет. Создайте: /donatecase create <название> (смотря на блок)."
+  list-entry: "§6[DonateCase] §r§e{case} §7— {world} {x},{y},{z}, наград: {count}"
+  info-head: "§6[DonateCase] §r§e{case} §7({world} {x},{y},{z}), наград: {count}"
+  info-entry: "§6[DonateCase] §r§7{index}. {reward} — §e{chance}%"
+  info-anim: "§6[DonateCase] §r§7Анимация: §e{style}"
+  info-hologram: "§6[DonateCase] §r§7Голограмма: §e{text}"
+  anim-set: "§6[DonateCase] §r§aАнимация кейса {case}: §e{style}"
+  anim-default: "§6[DonateCase] §r§aАнимация кейса {case} — из настройки (animation.default)."
+  anim-invalid: "§6[DonateCase] §r§cНеизвестная анимация. Доступно: {styles}"
+  hologram-usage: "§6[DonateCase] §r§e/donatecase hologram <кейс> <текст|off|default>"
+  hologram-set: "§6[DonateCase] §r§aГолограмма {case}: §e{text}"
+  hologram-off: "§6[DonateCase] §r§aГолограмма кейса {case} выключена."
+  hologram-default: "§6[DonateCase] §r§aГолограмма кейса {case} — из настройки (hologram.text)."
+  history-empty: "§6[DonateCase] §r§7История открытий пуста."
+  preview-head: "§6[DonateCase] §r§eКейс {case} — награды и шансы:"
+  preview-entry: "§6[DonateCase] §r§7{index}. {reward} — §e{chance}%"
+  reloaded: "§6[DonateCase] §r§aКонфиг и кейсы перезагружены."
