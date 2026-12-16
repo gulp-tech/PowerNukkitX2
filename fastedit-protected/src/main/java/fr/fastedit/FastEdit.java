@@ -135,8 +135,20 @@ public class FastEdit extends PluginBase {
     }
 
     private void register(CommandMap map, Command cmd) {
-        try { map.register("fastedit", cmd); }
-        catch (Throwable t) {
+        try {
+            // The core ships a vanilla /fill (SimpleCommandMap registers it at boot).
+            // Without this, //fill dispatches to the vanilla command and FastEdit's
+            // fill only lives under the fastedit:fill prefix — replace the core one.
+            Command prior = map.getCommand(cmd.getName());
+            if (prior != null && prior != cmd) {
+                map.unregister(cmd.getName());
+                getLogger().info("Replaced core command '" + cmd.getName() + "' with FastEdit.");
+            }
+            if (!map.register("fastedit", cmd)) {
+                getLogger().warning("Command '" + cmd.getName()
+                        + "' label conflict: available as fastedit:" + cmd.getName());
+            }
+        } catch (Throwable t) {
             getLogger().error("[FastEdit] command " + cmd.getName() + " failed to register: " + t.getMessage());
         }
     }
