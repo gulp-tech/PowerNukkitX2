@@ -13,6 +13,8 @@ import org.powernukkitx.level.Level;
 import org.powernukkitx.level.Location;
 import org.powernukkitx.level.Position;
 import org.powernukkitx.level.particle.CloudParticle;
+import org.powernukkitx.level.particle.CriticalParticle;
+import org.powernukkitx.level.particle.DustParticle;
 import org.powernukkitx.level.particle.ElectricSparkParticle;
 import org.powernukkitx.level.particle.EnchantmentTableParticle;
 import org.powernukkitx.level.particle.ExplodeParticle;
@@ -20,6 +22,7 @@ import org.powernukkitx.level.particle.FloatingTextParticle;
 import org.powernukkitx.level.particle.FlameParticle;
 import org.powernukkitx.level.particle.HappyVillagerParticle;
 import org.powernukkitx.level.particle.HeartParticle;
+import org.powernukkitx.level.particle.WaterSplashParticle;
 import org.powernukkitx.plugin.PluginBase;
 import org.powernukkitx.scheduler.TaskHandler;
 import org.powernukkitx.utils.Config;
@@ -61,9 +64,16 @@ public final class DonateCasePlugin extends PluginBase {
     private final Map<String, FloatingTextParticle> holograms = new ConcurrentHashMap<>();
     private TaskHandler hologramTask;
 
+    /** Fallbacks for keys that an older config.yml on disk may not contain yet. */
+    private static final Map<String, String> BUILTIN_MESSAGES = Map.of(
+            "preview-head", "§eКейс {case} — награды и шансы:",
+            "preview-entry", "§7{index}. {reward} — §e{chance}%");
     private String msgTemplate(String key) {
-        Config config = getConfig();
-        return config.getString("messages." + key, "§c[DonateCase] missing message: " + key);
+        String text = getConfig().getString("messages." + key, null);
+        if (text == null || text.isEmpty()) {
+            text = BUILTIN_MESSAGES.getOrDefault(key, "§c[DonateCase] missing message: " + key);
+        }
+        return text;
     }
 
     /** Builds a message and substitutes {@code {placeholder}} pairs. */
@@ -192,9 +202,47 @@ public final class DonateCasePlugin extends PluginBase {
         String style = data.animation != null ? data.animation : animationDefault;
         style = style.toLowerCase(Locale.ROOT);
         return switch (style) {
-            case "circle", "fireworks", "hearts", "portal" -> style;
+            case "circle", "fireworks", "hearts", "portal", "snow", "roulette", "helix", "fountain" -> style;
             default -> "none";
         };
+    }
+
+    /**
+     * Re-reads every case file from disk — {@code /donatecase reload} calls
+     * this so hand-edited cases/*.yml apply without a server restart
+     * (config reload alone does not touch case files).
+     */
+    void reloadCases() {
+        try {
+            CaseRepository.LoadResult loaded = repository.loadAll();
+            for (String skipped : loaded.skipped) {
+                getLogger().warning("Case file skipped on reload: " + skipped);
+            }
+            hideAllHolograms(); // rebuilt by the next hologram tick; removed cases vanish
+            refreshHints();      // case-name enums in the client hints changed
+            getLogger().info("Cases reloaded: " + loaded.loaded + ", skipped: " + loaded.skipped.size());
+        } catch (IOException error) {
+            getLogger().error("Case reload failed: " + error.getMessage());
+        }
+    }
+
+    /** Left-click preview: reward list with chances, without opening the case. */
+    void preview(Player player, CaseData data) {
+        if (data.rewards.isEmpty()) {
+            player.sendMessage(msg("empty-case"));
+            return;
+        }
+        player.sendMessage(msg("preview-head", "case", data.name));
+        long total = 0;
+        for (Reward reward : data.rewards) total += reward.effectiveWeight();
+        int index = 1;
+        for (Reward reward : data.rewards) {
+            double chance = reward.effectiveWeight() * 100.0 / total;
+            player.sendMessage(msg("preview-entry",
+                    "index", String.valueOf(index++),
+                    "reward", reward.describe(),
+                    "chance", String.format(Locale.ROOT, "%.1f", chance)));
+        }
     }
 
     // -------------------------------------------------------------- delivery
@@ -297,6 +345,75 @@ public final class DonateCasePlugin extends PluginBase {
                     delayed(2 * s, () -> ring(level, center, s, false, true));
                 }
                 delayed(16, done);
+            }
+            case "snow" -> {
+                // white falling dust drifting down over the case
+                for (int step = 0; step <= 24; step++) {
+                    int s = step;
+                    delayed(s, () -> {
+                        for (int i = 0; i < 3; i++) {
+                            double ox = (ThreadLocalRandom.current().nextDouble() - 0.5) * 3.0;
+                            double oz = (ThreadLocalRandom.current().nextDouble() - 0.5) * 3.0;
+                            level.addParticle(new DustParticle(new Position(
+                                    center.x + ox, center.y + 2.6 + ThreadLocalRandom.current().nextDouble(),
+                                    center.z + oz, level), 255, 255, 255));
+                        }
+                    });
+                }
+                delayed(36, done);
+            }
+            case "roulette" -> {
+                // vertical wheel: 8 sparks orbiting in an upright circle, flame head
+                for (int step = 0; step <= 24; step++) {
+                    int s = step;
+                    delayed(s, () -> {
+                        double phase = Math.toRadians(s * 15.0); // full turn in 24 ticks
+                        for (int i = 0; i < 8; i++) {
+                            double angle = phase + i * (Math.PI * 2 / 8);
+                            Position p = new Position(
+                                    center.x + Math.cos(angle) * 1.3,
+                                    center.y + 0.6 + Math.sin(angle) * 1.3,
+                                    center.z, level);
+                            level.addParticle(i == 0 ? new FlameParticle(p) : new ElectricSparkParticle(p));
+                        }
+                    });
+                }
+                delayed(26, done);
+            }
+            case "helix" -> {
+                // two critical strands twisting upward
+                for (int step = 0; step <= 24; step++) {
+                    int s = step;
+                    delayed(s, () -> {
+                        double angle = Math.toRadians(s * 45.0);
+                        for (int strand = 0; strand < 2; strand++) {
+                            double a = angle + strand * Math.PI;
+                            level.addParticle(new CriticalParticle(new Position(
+                                    center.x + Math.cos(a) * 0.9,
+                                    center.y + 0.3 + s * 0.12,
+                                    center.z + Math.sin(a) * 0.9, level)));
+                        }
+                    });
+                }
+                delayed(30, done);
+            }
+            case "fountain" -> {
+                // water droplets arcing up and falling back
+                for (int step = 0; step <= 20; step++) {
+                    int s = step;
+                    delayed(s, () -> {
+                        for (int drop = 0; drop < 3; drop++) {
+                            double t = ((s * 3 + drop * 7) % 21) / 20.0;
+                            double spread = 0.7 * t;
+                            double ox = (ThreadLocalRandom.current().nextDouble() - 0.5) * spread;
+                            double oz = (ThreadLocalRandom.current().nextDouble() - 0.5) * spread;
+                            double y = center.y + 9.6 * t * (1 - t); // parabola, peak ~2.4
+                            level.addParticle(new WaterSplashParticle(new Position(
+                                    center.x + ox, y, center.z + oz, level)));
+                        }
+                    });
+                }
+                delayed(24, done);
             }
             default -> done.run();
         }

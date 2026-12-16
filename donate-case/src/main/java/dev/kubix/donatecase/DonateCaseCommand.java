@@ -18,7 +18,8 @@ import java.util.Map;
 
 /** All {@code /donatecase} subcommands. Player-only, {@code donatecase.admin}. */
 final class DonateCaseCommand {
-    private static final String[] ANIMATIONS = {"circle", "fireworks", "hearts", "portal", "none", "default"};
+    private static final String[] ANIMATIONS = {"circle", "fireworks", "hearts", "portal",
+            "snow", "roulette", "helix", "fountain", "none", "default"};
 
     private final DonateCasePlugin plugin;
 
@@ -54,7 +55,7 @@ final class DonateCaseCommand {
                 case "reload" -> {
                     plugin.reloadConfig();
                     plugin.loadSettings();
-                    plugin.refreshHints();
+                    plugin.reloadCases(); // config + cases/*.yml, без рестарта
                     player.sendMessage(plugin.msg("reloaded"));
                     yield true;
                 }

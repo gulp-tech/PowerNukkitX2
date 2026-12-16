@@ -14,7 +14,8 @@ sounds: true
 sound-open: "random.pop"
 sound-win: "random.levelup"
 
-# Анимация открытия. circle | fireworks | hearts | portal | none
+# Анимация открытия.
+# circle | fireworks | hearts | portal | snow | roulette | helix | fountain | none
 # (для конкретного кейса: /donatecase anim <кейс> <тип|default>)
 animation:
   default: circle
@@ -64,4 +65,6 @@ messages:
   hologram-off: "§aГолограмма кейса {case} выключена."
   hologram-default: "§aГолограмма кейса {case} — из настройки (hologram.text)."
   history-empty: "§7История открытий пуста."
-  reloaded: "§aКонфиг DonateCase перезагружен."
+  preview-head: "§eКейс {case} — награды и шансы:"
+  preview-entry: "§7{index}. {reward} — §e{chance}%"
+  reloaded: "§aКонфиг и кейсы перезагружены."

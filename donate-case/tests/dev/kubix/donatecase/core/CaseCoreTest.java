@@ -83,6 +83,37 @@ public final class CaseCoreTest {
         repo.delete("vip2");
         repo.delete("plain");
 
+        // /donatecase reload: loadAll re-reads hand-edited files from disk
+        Files.writeString(tmp.resolve("cases/vip.yml"), """
+                name: vip
+                world: world
+                x: 1
+                y: 2
+                z: 3
+                rewards:
+                - type: command
+                  command: "lp user %player% parent add vip"
+                  weight: 5
+                """, StandardCharsets.UTF_8);
+        CaseRepository fourth = new CaseRepository(tmp.resolve("cases"));
+        fourth.loadAll();
+        check(fourth.byName("vip") != null && fourth.byName("vip").rewards.get(0).weight == 5,
+                "external file loaded");
+        Files.writeString(tmp.resolve("cases/vip.yml"), """
+                name: vip
+                world: world
+                x: 1
+                y: 2
+                z: 3
+                rewards:
+                - type: command
+                  command: "lp user %player% parent add vip"
+                  weight: 42
+                """, StandardCharsets.UTF_8);
+        fourth.loadAll();
+        check(fourth.byName("vip").rewards.get(0).weight == 42, "reload picks up external edits");
+        Files.delete(tmp.resolve("cases/vip.yml"));
+
         check(reloaded.delete("vip"), "delete existing");
         check(!reloaded.delete("vip"), "delete missing");
         check(reloaded.byName("vip") == null && reloaded.size() == 0, "gone after delete");

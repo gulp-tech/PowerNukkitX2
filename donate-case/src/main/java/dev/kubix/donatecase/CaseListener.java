@@ -23,7 +23,8 @@ public final class CaseListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onInteract(PlayerInteractEvent event) {
-        if (event.getAction() != PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK) return;
+        if (event.getAction() != PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK
+                && event.getAction() != PlayerInteractEvent.Action.LEFT_CLICK_BLOCK) return;
         Vector3 block = event.getBlock();
         if (block == null) return;
         Player player = event.getPlayer();
@@ -32,7 +33,11 @@ public final class CaseListener implements Listener {
                 block.getFloorX(), block.getFloorY(), block.getFloorZ());
         if (data == null) return;
         event.setCancelled(true);
-        plugin.openCase(player, data);
+        if (event.getAction() == PlayerInteractEvent.Action.LEFT_CLICK_BLOCK) {
+            plugin.preview(player, data);   // левый клик — список наград с шансами
+        } else {
+            plugin.openCase(player, data);  // правый клик — открытие
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
