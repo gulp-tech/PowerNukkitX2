@@ -14,19 +14,25 @@ import org.powernukkitx.event.player.PlayerJoinEvent;
 import org.powernukkitx.event.player.PlayerMoveEvent;
 import org.powernukkitx.event.player.PlayerTeleportEvent;
 import org.powernukkitx.level.Location;
+import org.powernukkitx.plugin.PluginLogger;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Endpoint-based experimental movement checks. Some PNX movement paths emit no event. */
 public final class RegionMovementListener implements Listener {
     private final RegionManager regions;
     private final RegionPolicy policy;
     private final Consumer<Event> dispatch;
-    public RegionMovementListener(RegionManager regions, RegionPolicy policy, Consumer<Event> dispatch) {
-        this.regions = regions; this.policy = policy; this.dispatch = dispatch;
+    private final PluginLogger logger;
+    public RegionMovementListener(RegionManager regions, RegionPolicy policy, Consumer<Event> dispatch, PluginLogger logger) {
+        this.regions = regions; this.policy = policy; this.dispatch = dispatch; this.logger = logger;
     }
     private record Key(String world, String id) {}
     private record Crossing(List<Region> leaving, List<Region> entering, boolean exitAllowed, boolean entryAllowed) {}
@@ -87,11 +93,57 @@ public final class RegionMovementListener implements Listener {
                 if (text != null) { winner=region; break; }
             }
         }
-        if (text != null) player.sendMessage(applyPlaceholders(text, player.getName(), winner.id()));
+        if (text != null) {
+            String sent = applyPlaceholders(text, player.getName(), winner.id());
+            player.sendMessage(sent);
+            // Console proof of what was actually sent (and which build is running).
+            if (logger != null) logger.info(flag + " -> " + player.getName() + ": " + sent);
+        }
     }
-    /** Greeting/farewell placeholders: {@code {player}}, {@code %player%} and {@code {region}}. */
+    private static final Pattern TOKEN = Pattern.compile("[{%]([^{}%]{1,16})[%}]");
+    /**
+     * Greeting/farewell placeholders: {@code {player}}, {@code %player%} and
+     * {@code {region}}, case-insensitively and tolerant of mixed-layout
+     * typos ({@code {рlayer}} with a Cyrillic р is visually identical to
+     * {@code {player}} when typed on a Russian keyboard).
+     */
     static String applyPlaceholders(String text, String playerName, String regionId) {
-        return text.replace("{player}", playerName).replace("%player%", playerName).replace("{region}", regionId);
+        if (text == null || text.isEmpty()) return text;
+        String out = text.replace("{player}", playerName).replace("%player%", playerName).replace("{region}", regionId);
+        out = replaceLoose(out, "player", playerName);
+        return replaceLoose(out, "region", regionId);
+    }
+    private static String replaceLoose(String text, String token, String value) {
+        Matcher m = TOKEN.matcher(text);
+        StringBuffer sb = new StringBuffer();
+        boolean found = false;
+        while (m.find()) {
+            if (deCyrillic(m.group(1)).equals(token)) {
+                m.appendReplacement(sb, Matcher.quoteReplacement(value));
+                found = true;
+            } else {
+                m.appendReplacement(sb, Matcher.quoteReplacement(m.group()));
+            }
+        }
+        if (!found) return text;
+        m.appendTail(sb);
+        return sb.toString();
+    }
+    /** Lowercases and maps Cyrillic lookalikes to Latin so {рlayer} matches "player". */
+    private static String deCyrillic(String s) {
+        String lower = s.toLowerCase(Locale.ROOT);
+        StringBuilder sb = new StringBuilder(lower.length());
+        for (int i = 0; i < lower.length(); i++) {
+            char c = lower.charAt(i);
+            sb.append(switch (c) {
+                case 'а' -> 'a'; case 'в' -> 'b'; case 'с' -> 'c'; case 'е' -> 'e';
+                case 'ё' -> 'e'; case 'р' -> 'p'; case 'о' -> 'o'; case 'х' -> 'x';
+                case 'у' -> 'y'; case 'к' -> 'k'; case 'м' -> 'm'; case 'н' -> 'h';
+                case 'т' -> 't'; case 'і' -> 'i'; case 'ј' -> 'j';
+                default -> c;
+            });
+        }
+        return sb.toString();
     }
     /**
      * A player logging in already inside a region never crosses a boundary,

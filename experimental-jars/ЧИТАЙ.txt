@@ -17,7 +17,7 @@ plugins/FastEdit-1.3.2-protected-experimental.jar
     заблокировано.
 
 plugins/RegionGuard-0.1.0-experimental.jar
-    SHA-256: 6f04bfc7b10756002039d8be443a443603d5780d49294d025f8c5077fe71904c
+    SHA-256: 7a378ce1ece903ce37571b0f539f7844c6f3c9289abb4a86ef67d308dabe5ea0
     Защита регионов: /rg define, addmember, setpriority, flag, flags...
     Включён по умолчанию. Флаги: build, block-break, block-place, interact,
     use, chest-access, pvp, invincible, mob-spawning, mob-damage,

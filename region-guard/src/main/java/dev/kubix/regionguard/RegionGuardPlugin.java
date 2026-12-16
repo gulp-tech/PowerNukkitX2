@@ -66,9 +66,12 @@ public final class RegionGuardPlugin extends PluginBase {
             EventBridge.register(this, new EnvironmentProtectionListener(regions, policy));
             EventBridge.register(this, new HopperProtectionListener(regions));
             EventBridge.register(this, new RegionMovementListener(regions, policy,
-                    event -> getServer().getPluginManager().callEvent(event)));
+                    event -> getServer().getPluginManager().callEvent(event), getLogger()));
             initialized = true;
             refreshHints();
+            // Version marker: builds without this line do not have join-greeting,
+            // tolerant placeholders or the greeting/farewell console log.
+            getLogger().info("RegionGuard build 2026-12-16: join-greeting + tolerant placeholders active");
             getLogger().warning("RegionGuard active: player actions (events) and FastEdit writes are guarded. "
                 + "NOT covered: non-player mechanics (dispensers, physics updates) — see README.md.");
         } catch (Exception | LinkageError error) {

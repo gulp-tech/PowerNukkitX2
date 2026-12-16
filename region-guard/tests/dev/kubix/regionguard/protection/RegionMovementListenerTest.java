@@ -45,7 +45,7 @@ public class RegionMovementListenerTest {
         manager.put(flags(r,Map.of("entry",FlagValue.DENY,"exit",FlagValue.DENY),Map.of("greeting","Hello {player} in {region}","farewell","Bye {region}")));
         var listener=new RegionMovementListener(manager,new RegionPolicy(manager),e -> {
             events.add(e); if (cancelEnter && e instanceof RegionEnterEvent enter) enter.setCancelled();
-        });
+        },null);
         var outside=new Location(-1,10,1,level); var inside=new Location(1,10,1,level);
         var move=new PlayerMoveEvent(player,outside,inside); listener.onMove(move); check(move.isCancelled(),"entry deny"); check(events.isEmpty(),"denied flag should not fire API event");
         move=new PlayerMoveEvent(player,inside,outside); listener.onMove(move); check(move.isCancelled(),"exit deny");
@@ -66,6 +66,11 @@ public class RegionMovementListenerTest {
         joinLevel=level;
         listener.onJoin(new PlayerJoinEvent(player,""));
         check(messages.equals(List.of("Welcome Alex, you are in r")),"join greeting with %player%");
+        // tolerant placeholders: case-insensitivity and Cyrillic lookalike letters
+        check(RegionMovementListener.applyPlaceholders("Hi %PLAYER%!", "Alex", "r").equals("Hi Alex!"),"case-insensitive %player%");
+        check(RegionMovementListener.applyPlaceholders("Привет, {рlayer}!", "Alex", "r").equals("Привет, Alex!"),"cyrillic р in {рlayer}");
+        check(RegionMovementListener.applyPlaceholders("{region}: {player}", "Alex", "spawn").equals("spawn: Alex"),"exact placeholders still work");
+        check(RegionMovementListener.applyPlaceholders("{x} {unknown}", "Alex", "r").equals("{x} {unknown}"),"foreign tokens untouched");
         System.out.println("RegionMovementListener tests passed");
     }
 }
