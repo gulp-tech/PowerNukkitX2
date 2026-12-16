@@ -54,11 +54,25 @@ final class DonateCaseCommand {
                 case "history" -> history(player, args);
                 case "key" -> key(player, args);
                 case "reload" -> {
-                    plugin.reloadConfig();
+                    // reloadConfig ПЕРЕЧИТЫВАЕТ config.yml с диска; при ошибке YAML
+                    // он бросает исключение — раньше команда умирала молча, ничего
+                    // не перечитав. Теперь игрок видит причину, старые настройки остаются.
+                    try {
+                        plugin.reloadConfig();
+                    } catch (Throwable bad) {
+                        plugin.getLogger().error("config.yml reload failed: " + bad.getMessage());
+                        player.sendMessage("§6[Кейс] §r§cconfig.yml НЕ перечитался: " + bad.getMessage()
+                                + " — проверь YAML (повторяющиеся ключи, отступы, кавычки)."
+                                + " Старые настройки остались.");
+                        yield true;
+                    }
                     plugin.loadSettings();
-                    plugin.reloadCases(); // config + cases/*.yml, без рестарта
-                    player.sendMessage(plugin.msg("reloaded")
-                            + " §7(DonateCase " + plugin.getDescription().getVersion() + ")");
+                    int count = plugin.reloadCases();
+                    plugin.reloadKeys(); // правки keys.yml тоже подхватываются
+                    player.sendMessage(plugin.msg("reloaded") + " §7(DonateCase "
+                            + plugin.getDescription().getVersion()
+                            + ", кейсов: " + (count < 0 ? "ошибка чтения" : String.valueOf(count))
+                            + ", ключи: " + (plugin.keysRequire() ? "требуются" : "бесплатно") + ")");
                     yield true;
                 }
                 default -> {

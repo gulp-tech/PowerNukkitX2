@@ -181,6 +181,19 @@ public final class DonateCasePlugin extends PluginBase {
         return keys;
     }
 
+    boolean keysRequire() {
+        return keysRequire;
+    }
+
+    /** Перечитать keys.yml — правки руками применяются через /donatecase reload. */
+    void reloadKeys() {
+        try {
+            keys.load();
+        } catch (IOException e) {
+            getLogger().error("keys.yml reload failed: " + e.getMessage());
+        }
+    }
+
     /** Rebuilds the Bedrock command overloads (hints) and pushes them to everyone online. */
     void refreshHints() {
         if (command == null) return;
@@ -270,7 +283,8 @@ public final class DonateCasePlugin extends PluginBase {
      * this so hand-edited cases/*.yml apply without a server restart
      * (config reload alone does not touch case files).
      */
-    void reloadCases() {
+    /** @return сколько кейсов перечитано; -1 — ошибка чтения */
+    int reloadCases() {
         try {
             CaseRepository.LoadResult loaded = repository.loadAll();
             for (String skipped : loaded.skipped) {
@@ -279,8 +293,10 @@ public final class DonateCasePlugin extends PluginBase {
             hideAllHolograms(); // rebuilt by the next hologram tick; removed cases vanish
             refreshHints();      // case-name enums in the client hints changed
             getLogger().info("Cases reloaded: " + loaded.loaded + ", skipped: " + loaded.skipped.size());
+            return loaded.loaded;
         } catch (IOException error) {
             getLogger().error("Case reload failed: " + error.getMessage());
+            return -1;
         }
     }
 

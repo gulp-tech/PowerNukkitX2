@@ -63,8 +63,10 @@ helix, fountain, **chests** — 4 сундука, игрок выбирает, n
 у кейса («открыл кейс с донатом»), **виртуальные ключи** (`keys.enabled/require`,
 `/donatecase key [give|take …]`, keys.yml, счётчик в персональной голограмме),
 голограмма над кейсом, подсказки команд, `/donatecase reload` перечитывает
-config **и cases/*.yml** без рестарта. Файлы: `config.yml`, `history.log`,
-`keys.yml`, `cases/*.yml` (папка создаётся пустой — готовых кейсов в джаре нет).
+config, **cases/*.yml и keys.yml** без рестарта и отвечает статусом
+(версия, число кейсов, режим ключей; ошибка YAML — явное сообщение, старые
+настройки остаются). Файлы: `config.yml`, `history.log`, `keys.yml`,
+`cases/*.yml` (папка создаётся пустой — готовых кейсов в джаре нет).
 Полное руководство: `DonateCase-RU.md`.
 Проверено: юнит-тесты ядра (включая keys/display) + smoke на реальном сервере
 без `--add-opens` (`DonateCase ready: 0 case(s)`, сгенерированный config
@@ -74,7 +76,7 @@ config **и cases/*.yml** без рестарта. Файлы: `config.yml`, `hi
 
 SHA-256 DonateCase:
 ```
-70a91ee864c7ece13c87e15579ca9580dbddff096b3f7405389c6ee20876f141  DonateCase-1.0.0.jar
+6ffdd144c54c92786c0ef67fd99f3e5dc3caa28f76695875bcd8a51eddfe7305  DonateCase-1.0.0.jar
 ```
 
 SHA-256:
