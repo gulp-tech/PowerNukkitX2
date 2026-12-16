@@ -1,0 +1,17 @@
+name: RegionGuard
+main: dev.kubix.regionguard.RegionGuardPlugin
+version: 0.1.0-experimental
+api: [3.0.6]
+depend: [FastEdit]
+description: Region protection for player actions and FastEdit; coverage limits in README
+commands:
+  rg:
+    description: Manage regions
+    permission: regionguard.admin
+permissions:
+  regionguard.admin:
+    description: Manage regions
+    default: op
+  regionguard.bypass:
+    description: Bypass player build and interact checks
+    default: op

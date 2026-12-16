@@ -1,0 +1,14 @@
+name: DonateCase
+main: dev.kubix.donatecase.DonateCasePlugin
+version: 1.0.0
+api: [3.0.6]
+description: "Donate cases on any block - /donatecase create while looking at a block, right-click to open"
+commands:
+  donatecase:
+    description: Create and manage donate cases
+    permission: donatecase.admin
+    aliases: [dc]
+permissions:
+  donatecase.admin:
+    description: Create and manage donate cases
+    default: op

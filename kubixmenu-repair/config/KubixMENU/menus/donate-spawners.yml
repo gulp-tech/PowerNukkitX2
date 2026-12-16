@@ -1,0 +1,75 @@
+menu_title: '&c[✦] &6Яйца и спавнеры'
+open_command: donatespawners
+register_command: true
+size: 54
+items:
+  Красная рамка:
+    slots: [0, 1, 2, 3, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53]
+    material: RED_STAINED_GLASS_PANE
+    display_name: ' '
+  Оранжевая рамка:
+    slots: [20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+    material: ORANGE_STAINED_GLASS_PANE
+    display_name: ' '
+  Назад:
+    slots: [4]
+    material: ARROW
+    display_name: '&c← &6Разделы магазина'
+    lore: ['&7Вернуться в каталог.']
+    click_commands: ['[player] shop']
+  Яйцо зомби:
+    slots: [10]
+    material: SPAWN_EGG
+    display_name: '&2Яйцо призыва зомби ×1'
+    price: 399
+    lore: ['&7Предмет призывает зомби при использовании.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: spawn_egg_zombie
+  Яйцо скелета:
+    slots: [11]
+    material: SPAWN_EGG
+    display_name: '&fЯйцо призыва скелета ×1'
+    price: 449
+    lore: ['&7Предмет призывает скелета при использовании.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: spawn_egg_skeleton
+  Яйцо крипера:
+    slots: [12]
+    material: SPAWN_EGG
+    display_name: '&aЯйцо призыва крипера ×1'
+    price: 499
+    lore: ['&7Предмет призывает крипера при использовании.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: spawn_egg_creeper
+  Яйцо ифрита:
+    slots: [13]
+    material: SPAWN_EGG
+    display_name: '&6Яйцо призыва ифрита ×1'
+    price: 599
+    lore: ['&7Предмет призывает ифрита при использовании.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: spawn_egg_blaze
+  Яйцо паука:
+    slots: [14]
+    material: SPAWN_EGG
+    display_name: '&8Яйцо призыва паука ×1'
+    price: 399
+    lore: ['&7Предмет призывает паука при использовании.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: spawn_egg_spider
+  Яйцо коровы:
+    slots: [15]
+    material: SPAWN_EGG
+    display_name: '&fЯйцо призыва коровы ×1'
+    price: 199
+    lore: ['&7Предмет призывает корову при использовании.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: spawn_egg_cow
+  Спавнер зомби:
+    slots: [16]
+    material: MOB_SPAWNER
+    display_name: '&2Спавнер зомби ×1'
+    price: 4999
+    lore: ['&7После установки создаёт зомби.', '&7Тип моба сохранится в блоке.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: spawner_zombie
+  Спавнер скелетов:
+    slots: [19]
+    material: MOB_SPAWNER
+    display_name: '&fСпавнер скелетов ×1'
+    price: 5499
+    lore: ['&7После установки создаёт скелетов.', '&7Тип моба сохранится в блоке.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: spawner_skeleton

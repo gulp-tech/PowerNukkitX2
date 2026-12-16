@@ -1,0 +1,99 @@
+menu_title: '&c[✦] &6Талисманы'
+open_command: donatetalismans
+register_command: true
+size: 54
+items:
+  Красная рамка:
+    slots: [0, 1, 2, 3, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53]
+    material: RED_STAINED_GLASS_PANE
+    display_name: ' '
+  Оранжевая рамка:
+    slots: [22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+    material: ORANGE_STAINED_GLASS_PANE
+    display_name: ' '
+  Назад:
+    slots: [4]
+    material: ARROW
+    display_name: '&c← &6Разделы магазина'
+    lore: ['&7Вернуться в каталог.']
+    click_commands: ['[player] shop']
+  Талисман Скитальца:
+    slots: [10]
+    material: FEATHER
+    display_name: '&bТалисман Скитальца ×1'
+    price: 1299
+    lore: ['&7Скорость II, пока талисман в левой руке.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: talisman_wind
+    attributes: {speed: 0.2}
+  Талисман Шахтёра:
+    slots: [11]
+    material: IRON_PICKAXE
+    display_name: '&eТалисман Шахтёра ×1'
+    price: 1399
+    lore: ['&7Ускоренное копание II, пока талисман в левой руке.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: talisman_miner
+    attributes: {haste: 2}
+  Талисман Стража:
+    slots: [12]
+    material: SHIELD
+    display_name: '&aТалисман Стража ×1'
+    price: 1599
+    lore: ['&7Снижает получаемый урон на 10%.', '&7Действует только в левой руке.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: talisman_guardian
+    attributes: {damage_reduction: 0.1}
+  Талисман Живого Сердца:
+    slots: [13]
+    material: GHAST_TEAR
+    display_name: '&dТалисман Живого Сердца ×1'
+    price: 1799
+    lore: ['&7Регенерация I, пока талисман в левой руке.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: talisman_recovery
+    attributes: {regeneration: 1}
+  Талисман Прыгуна:
+    slots: [14]
+    material: RABBIT_FOOT
+    display_name: '&eТалисман Прыгуна ×1'
+    price: 1199
+    lore: ['&7Прыгучесть II, пока талисман в левой руке.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: talisman_leap
+    attributes: {jump: 2}
+  Талисман Огнехода:
+    slots: [15]
+    material: BLAZE_POWDER
+    display_name: '&cТалисман Огнехода ×1'
+    price: 1499
+    lore: ['&7Огнестойкость, пока талисман в левой руке.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: talisman_flame
+    attributes: {fire_resistance: 1}
+  Талисман Глубин:
+    slots: [16]
+    material: NAUTILUS_SHELL
+    display_name: '&3Талисман Глубин ×1'
+    price: 1299
+    lore: ['&7Подводное дыхание, пока талисман в левой руке.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: talisman_sea
+    attributes: {water_breathing: 1}
+  Талисман Дуэлянта:
+    slots: [19]
+    material: IRON_SWORD
+    display_name: '&cТалисман Дуэлянта ×1'
+    price: 1699
+    lore: ['&7Сила I и +2 к урону в бою.', '&7Действует только в левой руке.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: talisman_might
+    attributes: {strength: 1, attack_damage: 2.0}
+  Талисман Виталии:
+    slots: [20]
+    material: HEART_OF_THE_SEA
+    display_name: '&cТалисман Виталии ×1'
+    price: 1799
+    lore: ['&7Дополнительные 4 единицы здоровья.', '&7Действует только в левой руке.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: talisman_vitality
+    attributes: {max_health: 4.0}
+  Талисман Искателя:
+    slots: [21]
+    material: EMERALD
+    display_name: '&aТалисман Искателя ×1'
+    price: 1899
+    lore: ['&7На 25% больше опыта с руды и мобов.', '&7Действует только в левой руке.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    special_item: talisman_seeker
+    attributes: {experience_bonus: 0.25}

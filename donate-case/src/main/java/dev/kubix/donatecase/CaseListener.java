@@ -1,0 +1,50 @@
+package dev.kubix.donatecase;
+
+import dev.kubix.donatecase.core.CaseData;
+import org.powernukkitx.Player;
+import org.powernukkitx.event.EventHandler;
+import org.powernukkitx.event.EventPriority;
+import org.powernukkitx.event.Listener;
+import org.powernukkitx.event.block.BlockBreakEvent;
+import org.powernukkitx.event.player.PlayerInteractEvent;
+import org.powernukkitx.math.Vector3;
+
+/**
+ * Opens cases on right-click and protects case blocks from being broken.
+ * The interact event is always cancelled for a case block so the underlying
+ * block (chest, door, …) never triggers its own behaviour.
+ */
+public final class CaseListener implements Listener {
+    private final DonateCasePlugin plugin;
+
+    public CaseListener(DonateCasePlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onInteract(PlayerInteractEvent event) {
+        if (event.getAction() != PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK) return;
+        Vector3 block = event.getBlock();
+        if (block == null) return;
+        Player player = event.getPlayer();
+        if (player == null || player.getLevel() == null) return;
+        CaseData data = plugin.cases().byPos(player.getLevel().getFolderName(),
+                block.getFloorX(), block.getFloorY(), block.getFloorZ());
+        if (data == null) return;
+        event.setCancelled(true);
+        plugin.openCase(player, data);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onBreak(BlockBreakEvent event) {
+        var block = event.getBlock();
+        if (block == null || block.getLevel() == null) return;
+        CaseData data = plugin.cases().byPos(block.getLevel().getFolderName(),
+                block.getFloorX(), block.getFloorY(), block.getFloorZ());
+        if (data == null) return;
+        event.setCancelled(true);
+        if (event.getPlayer() != null) {
+            event.getPlayer().sendMessage(plugin.msg("protected", "case", data.name));
+        }
+    }
+}

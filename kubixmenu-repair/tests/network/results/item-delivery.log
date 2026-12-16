@@ -1,0 +1,26 @@
+2603 SPAWN
+2653 TEXT  §e%multiplayer.player.joined
+3104 COMMAND menu
+3247 CONTENT menu id=2 slots=27
+3295 CLOSE menu {"window_id":2,"window_type":"container","server":false}
+3347 CLOSE menu {"window_id":2,"window_type":"container","server":false}
+3355 CONTENT menu id=2 slots=27
+3548 OPEN_OK menu 27 id=2
+3549 WINDOW_A_CONFIRMED_SIMULATED 2 retries 3
+3549 COMMAND donatearmor
+3552 CLOSE window-B {"window_id":2,"window_type":"container","server":true}
+3568 CLOSE window-B {"window_id":2,"window_type":"container","server":false}
+3697 CONTENT window-B id=3 slots=54
+3745 CLOSE window-B {"window_id":3,"window_type":"container","server":false}
+3754 STALE_WARNING_FROM_A injected while B pending; no B-generated confirmation
+3757 CONTENT window-B id=3 slots=54
+4005 CLICK window-B id=3 slot=12 item=350 stack=35346
+4016 INVENTORY_SLOT {"window_id":"inventory","slot":2,"container":{"container_id":"hotbar"},"item":{"network_id":350,"count":1,"metadata":0,"has_stack_id":true,"stack_id":35390,"block_runtime_id":-604749536,"extra":{"has_nbt":true,"nbt":{"version":1,"nbt":{"type":"compound","name":"","value":{"Damage":{"type":"int","value":0},"ench":{"type":"list","value":{"type":"compound","value":[{"id":{"type":"short","value":0},"
+4017 TEXT window-B §aПокупка «§bАлмазный шлем ×1§a» завершена. Списано 299 «Осколки».
+4017 STACK_RESPONSE window-B {"responses":[{"status":"error","request_id":-1,"containers":[]}]}
+4907 CLIENT_CLOSE 3
+4917 CLOSE window-B {"window_id":3,"window_type":"container","server":true}
+4917 CLOSE window-B {"window_id":3,"window_type":"container","server":false}
+4933 CLOSE window-B {"window_id":3,"window_type":"container","server":false}
+5261 SCENARIO_COMPLETE {"oldWindow":2,"newWindow":{"id":3,"at":1796920667226},"responses":1}
+Server closed connection: closed

@@ -1,0 +1,32 @@
+menu_title: "&9Тестовое меню"
+open_command: testmenu
+open_aliases:
+  - menutest
+register_command: true
+size: 27
+items:
+  greeting:
+    slots:
+      - 13
+    material: BOOK
+    display_name: "&aТестовое меню работает"
+    lore:
+      - "&7Этот файл находится в папке menus."
+      - "&7Откройте его командой /testmenu."
+    click_commands:
+      - "[sound] ITEM_BOOK_PAGE_TURN"
+  main-menu:
+    slots:
+      - 11
+    material: COMPASS
+    display_name: "&eОткрыть главное меню"
+    click_commands:
+      - "[player] menu"
+      - "[close]"
+  close:
+    slots:
+      - 15
+    material: BARRIER
+    display_name: "&cЗакрыть"
+    click_commands:
+      - "[close]"

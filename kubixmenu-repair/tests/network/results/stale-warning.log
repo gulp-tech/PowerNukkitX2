@@ -1,0 +1,39 @@
+2053 SPAWN
+2282 TEXT  §e%multiplayer.player.joined
+2554 COMMAND donatearmor
+2715 CONTENT donatearmor id=2 slots=54
+2754 CLOSE donatearmor {"window_id":2,"window_type":"container","server":false}
+2803 CLOSE donatearmor {"window_id":2,"window_type":"container","server":false}
+2811 CONTENT donatearmor id=2 slots=54
+3008 OPEN_OK donatearmor 54 id=2
+3008 CLICK positive-control id=2 slot=12 item=350 stack=35319
+3033 TEXT positive-control §aПокупка «§bАлмазный шлем ×1§a» завершена. Списано 299 «Осколки».
+3033 STACK_RESPONSE positive-control {"responses":[{"status":"error","request_id":-1,"containers":[]}]}
+3056 CLIENT_CLOSE 2
+3105 CLOSE positive-control {"window_id":2,"window_type":"container","server":true}
+3105 CLOSE positive-control {"window_id":2,"window_type":"container","server":false}
+3122 CLOSE positive-control {"window_id":2,"window_type":"container","server":false}
+3407 COMMAND menu
+3568 CONTENT menu id=3 slots=27
+3604 CLOSE menu {"window_id":3,"window_type":"container","server":false}
+3657 CLOSE menu {"window_id":3,"window_type":"container","server":false}
+3665 CONTENT menu id=3 slots=27
+3860 OPEN_OK menu 27 id=3
+3860 WINDOW_A_CONFIRMED_SIMULATED 3 retries 3
+3860 COMMAND donatearmor
+3875 CLOSE window-B {"window_id":3,"window_type":"container","server":true}
+3893 CLOSE window-B {"window_id":3,"window_type":"container","server":false}
+4005 CONTENT window-B id=4 slots=54
+4055 CLOSE window-B {"window_id":4,"window_type":"container","server":false}
+4057 STALE_WARNING_FROM_A injected while B pending; no B-generated confirmation
+4060 CONTENT window-B id=4 slots=54
+4307 CLICK window-B id=4 slot=12 item=350 stack=35442
+4311 TEXT window-B §aПокупка «§bАлмазный шлем ×1§a» завершена. Списано 299 «Осколки».
+4311 STACK_RESPONSE window-B {"responses":[{"status":"error","request_id":-2,"containers":[]}]}
+5208 CLIENT_CLOSE 4
+5229 CLOSE window-B {"window_id":4,"window_type":"container","server":true}
+5229 CLOSE window-B {"window_id":4,"window_type":"container","server":false}
+5246 CLOSE window-B {"window_id":4,"window_type":"container","server":false}
+5560 SCENARIO_COMPLETE {"oldWindow":3,"newWindow":{"id":4,"at":1796924154660},"responses":2}
+5560 REGRESSION_FAIL: unconfirmed new window accepted stale warning and allowed purchase
+Server closed connection: closed

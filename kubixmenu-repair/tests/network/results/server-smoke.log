@@ -1,0 +1,20 @@
+2026-12-10 16:33:05 [main] INFO - [MenuSmoke]: MENU_SMOKE_PACKET_PASSED menu.yml actors=1
+2026-12-10 16:33:05 [main] INFO - [MenuSmoke]: MENU_SMOKE_OPENED menu.yml items=13 slots=27
+2026-12-10 16:33:05 [main] INFO - [MenuSmoke]: MENU_SMOKE_OPENED menus/donate-armor.yml items=14 slots=54
+2026-12-10 16:33:05 [main] INFO - [MenuSmoke]: MENU_SMOKE_OPENED menus/donate-books.yml items=16 slots=54
+2026-12-10 16:33:05 [main] INFO - [MenuSmoke]: MENU_SMOKE_OPENED menus/donate-items.yml items=17 slots=54
+2026-12-10 16:33:05 [main] INFO - [MenuSmoke]: MENU_SMOKE_OPENED menus/donate-potions.yml items=11 slots=54
+2026-12-10 16:33:05 [main] INFO - [MenuSmoke]: MENU_SMOKE_OPENED menus/donate-spawners.yml items=11 slots=54
+2026-12-10 16:33:05 [main] INFO - [MenuSmoke]: MENU_SMOKE_OPENED menus/donate-spheres.yml items=12 slots=54
+2026-12-10 16:33:05 [main] INFO - [MenuSmoke]: MENU_SMOKE_OPENED menus/donate-talismans.yml items=13 slots=54
+2026-12-10 16:33:05 [main] INFO - [MenuSmoke]: MENU_SMOKE_OPENED menus/donate-tools.yml items=15 slots=54
+2026-12-10 16:33:05 [main] INFO - [MenuSmoke]: MENU_SMOKE_OPENED menus/donate-valuable.yml items=11 slots=54
+2026-12-10 16:33:05 [main] INFO - [MenuSmoke]: MENU_SMOKE_OPENED menus/donate-weapons.yml items=13 slots=54
+2026-12-10 16:33:05 [main] INFO - [MenuSmoke]: MENU_SMOKE_PACKET_PASSED menus/donateshop.yml actors=2
+2026-12-10 16:33:05 [main] INFO - [MenuSmoke]: MENU_SMOKE_OPENED menus/donateshop.yml items=16 slots=54
+2026-12-10 16:33:05 [main] INFO - [MenuSmoke]: MENU_SMOKE_OPENED menus/test.yml items=3 slots=27
+2026-12-10 16:33:05 [main] INFO - [MenuSmoke]: MENU_SMOKE_CLOSE_MINUS_ONE_AND_OWN_ID_PASSED
+2026-12-10 16:33:05 [main] INFO - [MenuSmoke]: MENU_SMOKE_MOCK_PURCHASE_PASSED (including partial rollback)
+2026-12-10 16:33:05 [main] INFO - [MenuSmoke]: MENU_SMOKE_REJECTED_DOUBLE_CLEANUP_PASSED
+2026-12-10 16:33:08 [main] INFO - [MenuSmoke]: MENU_SMOKE_HANDSHAKE_FINALIZATION_AND_TIMEOUT_PASSED
+2026-12-10 16:33:08 [main] INFO - [MenuSmoke]: MENU_SMOKE_PASSED menus=13 definitions=165 queued-transitions=2

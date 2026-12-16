@@ -1,0 +1,75 @@
+menu_title: '&c[✦] &6Кастомные зелья'
+open_command: donatepotions
+register_command: true
+size: 54
+items:
+  Красная рамка:
+    slots: [0, 1, 2, 3, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53]
+    material: RED_STAINED_GLASS_PANE
+    display_name: ' '
+  Оранжевая рамка:
+    slots: [20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+    material: ORANGE_STAINED_GLASS_PANE
+    display_name: ' '
+  Назад:
+    slots: [4]
+    material: ARROW
+    display_name: '&c← &6Разделы магазина'
+    lore: ['&7Вернуться в каталог.']
+    click_commands: ['[player] shop']
+  Зелье скорости II:
+    slots: [10]
+    material: POTION
+    meta: 16
+    display_name: '&bЗелье стремительности II ×1'
+    price: 199
+    lore: ['&7Усиленная скорость на короткое время.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+  Долгое зелье скорости:
+    slots: [11]
+    material: POTION
+    meta: 15
+    display_name: '&bДолгое зелье скорости ×1'
+    price: 169
+    lore: ['&7Продлённая скорость.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+  Зелье силы II:
+    slots: [12]
+    material: POTION
+    meta: 33
+    display_name: '&cЗелье силы II ×1'
+    price: 249
+    lore: ['&7Усиленная сила на короткое время.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+  Зелье огнестойкости:
+    slots: [13]
+    material: POTION
+    meta: 12
+    display_name: '&6Зелье огнестойкости ×1'
+    price: 149
+    lore: ['&7Защита от огня и лавы.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+  Долгое зелье огнестойкости:
+    slots: [14]
+    material: POTION
+    meta: 13
+    display_name: '&6Долгое зелье огнестойкости ×1'
+    price: 199
+    lore: ['&7Продлённая защита от огня.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+  Зелье лечения II:
+    slots: [15]
+    material: POTION
+    meta: 22
+    display_name: '&dЗелье мгновенного лечения II ×1'
+    price: 199
+    lore: ['&7Мгновенно восстанавливает здоровье.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+  Зелье регенерации:
+    slots: [16]
+    material: POTION
+    meta: 28
+    display_name: '&dЗелье регенерации ×1'
+    price: 199
+    lore: ['&7Постепенно восстанавливает здоровье.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+  Взрывное зелье отравления:
+    slots: [19]
+    material: SPLASH_POTION
+    meta: 25
+    display_name: '&2Взрывное зелье отравления ×1'
+    price: 299
+    lore: ['&7Область поражения при броске.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']

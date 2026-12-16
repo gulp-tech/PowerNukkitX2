@@ -1,0 +1,62 @@
+2305 ACTOR {"pos":{"x":-42,"y":17,"z":-14},"id":"MobSpawner","at":1796924065862}
+2305 ACTOR {"pos":{"x":-42,"y":17,"z":-14},"id":"MobSpawner","at":1796924065862}
+2320 ACTOR {"pos":{"x":21,"y":41,"z":8},"id":"Chest","at":1796924065877}
+2320 ACTOR {"pos":{"x":21,"y":41,"z":8},"id":"Chest","at":1796924065877}
+2512 ACTOR {"pos":{"x":-40,"y":-10,"z":102},"id":"Chest","at":1796924066069}
+2512 ACTOR {"pos":{"x":-38,"y":-10,"z":104},"id":"MobSpawner","at":1796924066069}
+2512 ACTOR {"pos":{"x":-36,"y":-10,"z":104},"id":"Chest","at":1796924066069}
+2512 ACTOR {"pos":{"x":-40,"y":-10,"z":102},"id":"Chest","at":1796924066069}
+2512 ACTOR {"pos":{"x":-38,"y":-10,"z":104},"id":"MobSpawner","at":1796924066069}
+2513 ACTOR {"pos":{"x":-36,"y":-10,"z":104},"id":"Chest","at":1796924066070}
+2517 SPAWN
+2526 BLOCK {"pos":{"x":-56,"y":49,"z":21},"state":776045227,"flags":{"_value":19,"neighbors":true,"network":true,"no_graphic":false,"unused":false,"priority":true},"at":1796924066083}
+2526 BLOCK {"pos":{"x":-56,"y":50,"z":21},"state":1302137,"flags":{"_value":19,"neighbors":true,"network":true,"no_graphic":false,"unused":false,"priority":true},"at":1796924066083}
+2526 BLOCK {"pos":{"x":-56,"y":50,"z":21},"state":776045227,"flags":{"_value":19,"neighbors":true,"network":true,"no_graphic":false,"unused":false,"priority":true},"at":1796924066083}
+2529 BLOCK {"pos":{"x":54,"y":55,"z":55},"state":776045227,"flags":{"_value":19,"neighbors":true,"network":true,"no_graphic":false,"unused":false,"priority":true},"at":1796924066085}
+2529 BLOCK {"pos":{"x":54,"y":56,"z":55},"state":1302137,"flags":{"_value":19,"neighbors":true,"network":true,"no_graphic":false,"unused":false,"priority":true},"at":1796924066086}
+2529 BLOCK {"pos":{"x":54,"y":56,"z":55},"state":776045227,"flags":{"_value":19,"neighbors":true,"network":true,"no_graphic":false,"unused":false,"priority":true},"at":1796924066086}
+3018 COMMAND donatearmor
+3064 BLOCK {"pos":{"x":3,"y":62,"z":-1},"state":741882976,"flags":{"_value":2,"neighbors":false,"network":true,"no_graphic":false,"unused":false,"priority":false},"at":1796924066621}
+3065 BLOCK {"pos":{"x":4,"y":62,"z":-1},"state":741882976,"flags":{"_value":2,"neighbors":false,"network":true,"no_graphic":false,"unused":false,"priority":false},"at":1796924066622}
+3065 ACTOR {"pos":{"x":3,"y":62,"z":-1},"id":"Chest","pairx":4,"pairz":-1,"pairlead":1,"at":1796924066622}
+3065 ACTOR {"pos":{"x":4,"y":62,"z":-1},"id":"Chest","pairx":3,"pairz":-1,"pairlead":0,"at":1796924066622}
+3165 OPEN {"window_id":2,"window_type":"container","coordinates":{"x":3,"y":62,"z":-1},"runtime_entity_id":"-1"}
+3165 CONTENT id=2 slots=54
+3207 CLOSE {"window_id":2,"window_type":"container","server":false}
+3207 OPEN {"window_id":2,"window_type":"container","coordinates":{"x":3,"y":62,"z":-1},"runtime_entity_id":"-1"}
+3256 CLOSE {"window_id":2,"window_type":"container","server":false}
+3256 OPEN {"window_id":2,"window_type":"container","coordinates":{"x":3,"y":62,"z":-1},"runtime_entity_id":"-1"}
+3273 CONTENT id=2 slots=54
+3459 PAIRING_54_OK {"openAt":{"x":3,"y":62,"z":-1},"halves":[{"x":3,"y":62,"z":-1},{"x":4,"y":62,"z":-1}],"lead":{"x":3,"y":62,"z":-1},"bottomHalfFilled":27}
+3481 CLOSE {"window_id":2,"window_type":"container","server":true}
+3481 CLOSE {"window_id":2,"window_type":"container","server":false}
+3499 CLOSE {"window_id":2,"window_type":"container","server":false}
+3553 BLOCK {"pos":{"x":4,"y":62,"z":-1},"state":1211861802,"flags":{"_value":2,"neighbors":false,"network":true,"no_graphic":false,"unused":false,"priority":false},"at":1796924067110}
+3553 BLOCK {"pos":{"x":3,"y":62,"z":-1},"state":1211861802,"flags":{"_value":2,"neighbors":false,"network":true,"no_graphic":false,"unused":false,"priority":false},"at":1796924067110}
+3809 COMMAND menu
+3914 BLOCK {"pos":{"x":4,"y":62,"z":-1},"state":741882976,"flags":{"_value":2,"neighbors":false,"network":true,"no_graphic":false,"unused":false,"priority":false},"at":1796924067471}
+3914 ACTOR {"pos":{"x":4,"y":62,"z":-1},"id":"Chest","at":1796924067471}
+3958 OPEN {"window_id":3,"window_type":"container","coordinates":{"x":4,"y":62,"z":-1},"runtime_entity_id":"-1"}
+3958 CONTENT id=3 slots=27
+4003 CLOSE {"window_id":3,"window_type":"container","server":false}
+4003 OPEN {"window_id":3,"window_type":"container","coordinates":{"x":4,"y":62,"z":-1},"runtime_entity_id":"-1"}
+4065 CLOSE {"window_id":3,"window_type":"container","server":false}
+4065 OPEN {"window_id":3,"window_type":"container","coordinates":{"x":4,"y":62,"z":-1},"runtime_entity_id":"-1"}
+4074 CONTENT id=3 slots=27
+4271 PAIRING_27_OK {"openAt":{"x":4,"y":62,"z":-1},"bottomRow":[true,true]}
+4277 CLOSE {"window_id":3,"window_type":"container","server":true}
+4277 CLOSE {"window_id":3,"window_type":"container","server":false}
+4293 CLOSE {"window_id":3,"window_type":"container","server":false}
+4304 BLOCK {"pos":{"x":4,"y":62,"z":-1},"state":1211861802,"flags":{"_value":2,"neighbors":false,"network":true,"no_graphic":false,"unused":false,"priority":false},"at":1796924067861}
+4304 ACTOR {"pos":{"x":40,"y":-13,"z":-96},"id":"MobSpawner","at":1796924067861}
+4304 ACTOR {"pos":{"x":40,"y":-13,"z":-96},"id":"MobSpawner","at":1796924067861}
+4518 ACTOR {"pos":{"x":122,"y":-33,"z":3},"id":"MobSpawner","at":1796924068075}
+4518 ACTOR {"pos":{"x":124,"y":-33,"z":3},"id":"Chest","at":1796924068075}
+4518 ACTOR {"pos":{"x":122,"y":-33,"z":3},"id":"MobSpawner","at":1796924068075}
+4518 ACTOR {"pos":{"x":124,"y":-33,"z":3},"id":"Chest","at":1796924068075}
+4518 ACTOR {"pos":{"x":38,"y":-13,"z":-97},"id":"Chest","at":1796924068075}
+4518 ACTOR {"pos":{"x":38,"y":-13,"z":-98},"id":"Chest","at":1796924068075}
+4518 ACTOR {"pos":{"x":38,"y":-13,"z":-97},"id":"Chest","at":1796924068075}
+4518 ACTOR {"pos":{"x":38,"y":-13,"z":-98},"id":"Chest","at":1796924068075}
+4621 PAIRING_TESTS_COMPLETE
+Server closed connection: closed

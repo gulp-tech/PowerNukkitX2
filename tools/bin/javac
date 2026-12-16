@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""javac shim: runs the Eclipse batch compiler (ECJ) on a Java runtime.
+
+Why: this workspace has no JDK javac. ECJ 3.45 reads v69 (Java 25) classfiles,
+so it compiles against the new PowerNukkitX jar. ECJ's own `--release` mode
+crashes on this runtime (missing ct.sym filesystem), so `--release N` is
+translated to `-source N -target N`. When neither flag is given, source/target
+default to 21 (ECJ's own default of 1.8 would reject this codebase).
+
+Env overrides:
+  ECJ_JAR  path to org.eclipse.jdt.core.compiler.batch jar
+  JAVA25   path to a java executable (preferably Java 25)
+"""
+import os
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+
+args = sys.argv[1:]
+out = []
+i = 0
+saw_source = False
+while i < len(args):
+    a = args[i]
+    if a == "--release" and i + 1 < len(args):
+        out += ["-source", args[i + 1], "-target", args[i + 1]]
+        saw_source = True
+        i += 2
+        continue
+    if a.startswith("--release="):
+        v = a.split("=", 1)[1]
+        out += ["-source", v, "-target", v]
+        saw_source = True
+        i += 1
+        continue
+    if a in ("-source", "-target"):
+        saw_source = True
+    out.append(a)
+    i += 1
+if not saw_source:
+    out += ["-source", "21", "-target", "21"]
+
+ecj = os.environ.get("ECJ_JAR") or os.path.join(ROOT, "tools", "ecj", "ecj.jar")
+if not os.path.isfile(ecj):
+    sys.stderr.write("javac-shim: ECJ jar not found: %s (set ECJ_JAR)\n" % ecj)
+    sys.exit(1)
+
+java = os.environ.get("JAVA25") or ""
+if not (java and os.path.isfile(java) and os.access(java, os.X_OK)):
+    java = ""
+    self_shim = os.path.realpath(os.path.join(HERE, "java"))
+    for cand in ("/home/user/.jdk4py/jdk4py/java-runtime/bin/java",
+                 "/tmp/km-recheck/tools/jdk4py/java-runtime/bin/java",
+                 shutil.which("java") or ""):
+        if not (cand and os.path.isfile(cand) and os.access(cand, os.X_OK)):
+            continue
+        # Never fall back to the sibling java shim (tools/bin is first on
+        # PATH) — that re-execs this wrapper in an infinite loop.
+        if os.path.realpath(cand) == self_shim:
+            continue
+        java = cand
+        break
+if not java:
+    sys.stderr.write("javac-shim: no java runtime found (set JAVA25)\n")
+    sys.exit(1)
+
+proc = subprocess.run([java, "-jar", ecj] + out)
+sys.exit(proc.returncode)

@@ -1,0 +1,91 @@
+menu_title: '&c[✦] &6Броневой отдел'
+open_command: donatearmor
+register_command: true
+size: 54
+items:
+  Верхняя рамка:
+    slots: [0, 1, 2, 3, 5, 6, 7, 8]
+    material: RED_STAINED_GLASS_PANE
+    display_name: ' '
+  Боковая рамка:
+    slots: [9, 17, 18, 26, 27, 35, 36, 44]
+    material: RED_STAINED_GLASS_PANE
+    display_name: ' '
+  Нижняя рамка:
+    slots: [45, 46, 47, 48, 49, 50, 51, 52, 53]
+    material: RED_STAINED_GLASS_PANE
+    display_name: ' '
+  Оранжевая рамка:
+    slots: [10, 11, 13, 15, 16, 19, 20, 22, 24, 25, 28, 29, 31, 33, 34, 37, 38, 40, 42]
+    material: ORANGE_STAINED_GLASS_PANE
+    display_name: ' '
+  Назад:
+    slots: [4]
+    material: ARROW
+    display_name: '&c← &6Разделы магазина'
+    lore: ['&7Вернуться в каталог.']
+    click_commands: ['[player] shop']
+  Алмазный шлем:
+    slots: [12]
+    material: DIAMOND_HELMET
+    display_name: '&bАлмазный шлем ×1'
+    price: 299
+    lore: ['&7Защита IV, Прочность III, Починка.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {protection: 4, unbreaking: 3, mending: 1}
+  Незеритовый шлем:
+    slots: [14]
+    material: NETHERITE_HELMET
+    display_name: '&5Незеритовый шлем ×1'
+    price: 3499
+    lore: ['&7Защита V, Прочность V, Починка.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {protection: 5, unbreaking: 5, mending: 1}
+  Алмазный нагрудник:
+    slots: [21]
+    material: DIAMOND_CHESTPLATE
+    display_name: '&bАлмазный нагрудник ×1'
+    price: 499
+    lore: ['&7Защита IV, Прочность III, Починка.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {protection: 4, unbreaking: 3, mending: 1}
+  Незеритовый нагрудник:
+    slots: [23]
+    material: NETHERITE_CHESTPLATE
+    display_name: '&5Незеритовый нагрудник ×1'
+    price: 5999
+    lore: ['&7Защита V, Прочность V, Починка.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {protection: 5, unbreaking: 5, mending: 1}
+  Алмазные поножи:
+    slots: [30]
+    material: DIAMOND_LEGGINGS
+    display_name: '&bАлмазные поножи ×1'
+    price: 399
+    lore: ['&7Защита IV, Прочность III, Починка.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {protection: 4, unbreaking: 3, mending: 1}
+  Незеритовые поножи:
+    slots: [32]
+    material: NETHERITE_LEGGINGS
+    display_name: '&5Незеритовые поножи ×1'
+    price: 4499
+    lore: ['&7Защита V, Прочность V, Починка.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {protection: 5, unbreaking: 5, mending: 1}
+  Алмазные ботинки:
+    slots: [39]
+    material: DIAMOND_BOOTS
+    display_name: '&bАлмазные ботинки ×1'
+    price: 299
+    lore: ['&7Защита IV, Падение IV, Прочность III.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {protection: 4, feather_falling: 4, unbreaking: 3, mending: 1}
+  Незеритовые ботинки:
+    slots: [41]
+    material: NETHERITE_BOOTS
+    display_name: '&5Незеритовые ботинки ×1'
+    price: 3499
+    lore: ['&7Защита V, Падение V, Прочность V, Починка.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {protection: 5, feather_falling: 5, unbreaking: 5, mending: 1}
+  Сапоги Лавахода:
+    slots: [43]
+    material: NETHERITE_BOOTS
+    display_name: '&cСапоги Лавахода ×1'
+    price: 2499
+    lore: ['&7Лаваходы I: обсидиановая платформа 3×3 при ходьбе по лаве.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {protection: 4, feather_falling: 4, unbreaking: 3, mending: 1}
+    custom_enchantments: {lava_walk: 1}

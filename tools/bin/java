@@ -1,0 +1,24 @@
+#!/bin/sh
+# java shim: prefers the session Java 25 runtime (the workspace has no JDK).
+set -eu
+HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+JAVA_BIN="${JAVA25:-}"
+if [ -z "$JAVA_BIN" ] || [ ! -x "$JAVA_BIN" ]; then
+  JAVA_BIN=""
+  for cand in /home/user/.jdk4py/jdk4py/java-runtime/bin/java /tmp/km-recheck/tools/jdk4py/java-runtime/bin/java; do
+    if [ -x "$cand" ]; then JAVA_BIN="$cand"; break; fi
+  done
+fi
+if [ -z "$JAVA_BIN" ]; then
+  JAVA_BIN=$(command -v java 2>/dev/null || true)
+  # Never fall back to this very shim (tools/bin is first on PATH) — that
+  # would re-exec ourselves in an infinite loop when no real JVM exists.
+  if [ -n "$JAVA_BIN" ] && [ "$JAVA_BIN" = "$HERE/java" ]; then
+    JAVA_BIN=""
+  fi
+fi
+if [ -z "$JAVA_BIN" ]; then
+  echo "java-shim: no java runtime found (set JAVA25)" >&2
+  exit 1
+fi
+exec "$JAVA_BIN" "$@"

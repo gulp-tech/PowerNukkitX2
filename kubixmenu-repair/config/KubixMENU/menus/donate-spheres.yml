@@ -1,0 +1,100 @@
+menu_title: '&c[✦] &6Сферы силы'
+open_command: donatespheres
+register_command: true
+size: 54
+items:
+  Красная рамка:
+    slots: [0, 1, 2, 3, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53]
+    material: RED_STAINED_GLASS_PANE
+    display_name: ' '
+  Оранжевая рамка:
+    slots: [10, 16, 19, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+    material: ORANGE_STAINED_GLASS_PANE
+    display_name: ' '
+  Назад:
+    slots: [4]
+    material: ARROW
+    display_name: '&c← &6Разделы магазина'
+    lore: ['&7Вернуться в каталог.']
+    click_commands: ['[player] shop']
+  Сфера Ветра:
+    slots: [11]
+    material: AMETHYST_SHARD
+    display_name: '&bСфера Ветра ×1'
+    price: 899
+    lore: ['&7Скорость II, пока сфера в левой руке.', '&7Проклятие утраты.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {vanishing: 1}
+    special_item: sphere_swiftness
+    attributes: {speed: 0.2}
+  Сфера Гранита:
+    slots: [12]
+    material: AMETHYST_SHARD
+    display_name: '&8Сфера Гранита ×1'
+    price: 1099
+    lore: ['&7Сопротивление I, пока сфера в левой руке.', '&7Проклятие утраты.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {vanishing: 1}
+    special_item: sphere_resistance
+    attributes: {resistance: 1}
+  Сфера Пламени:
+    slots: [13]
+    material: MAGMA_CREAM
+    display_name: '&cСфера Пламени ×1'
+    price: 999
+    lore: ['&7Огнестойкость, пока сфера в левой руке.', '&7Проклятие утраты.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {vanishing: 1}
+    special_item: sphere_fire
+    attributes: {fire_resistance: 1}
+  Сфера Прилива:
+    slots: [14]
+    material: HEART_OF_THE_SEA
+    display_name: '&3Сфера Прилива ×1'
+    price: 899
+    lore: ['&7Подводное дыхание, пока сфера в левой руке.', '&7Проклятие утраты.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {vanishing: 1}
+    special_item: sphere_sea
+    attributes: {water_breathing: 1}
+  Сфера Истока:
+    slots: [15]
+    material: GHAST_TEAR
+    display_name: '&dСфера Истока ×1'
+    price: 1199
+    lore: ['&7Регенерация I, пока сфера в левой руке.', '&7Проклятие утраты.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {vanishing: 1}
+    special_item: sphere_regeneration
+    attributes: {regeneration: 1}
+  Сфера Сокола:
+    slots: [20]
+    material: FEATHER
+    display_name: '&eСфера Сокола ×1'
+    price: 899
+    lore: ['&7Прыгучесть II, пока сфера в левой руке.', '&7Проклятие утраты.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {vanishing: 1}
+    special_item: sphere_jump
+    attributes: {jump: 2}
+  Сфера Сумрака:
+    slots: [21]
+    material: ECHO_SHARD
+    display_name: '&5Сфера Сумрака ×1'
+    price: 999
+    lore: ['&7Ночное зрение, пока сфера в левой руке.', '&7Проклятие утраты.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {vanishing: 1}
+    special_item: sphere_night
+    attributes: {night_vision: 1}
+  Сфера Кузнеца:
+    slots: [22]
+    material: RAW_IRON
+    display_name: '&7Сфера Кузнеца ×1'
+    price: 999
+    lore: ['&7Ускоренное копание I, пока сфера в левой руке.', '&7Проклятие утраты.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {vanishing: 1}
+    special_item: sphere_miner
+    attributes: {haste: 1}
+  Сфера Воина:
+    slots: [23]
+    material: BLAZE_POWDER
+    display_name: '&6Сфера Воина ×1'
+    price: 1299
+    lore: ['&7Сила I и +1 к урону, пока сфера в левой руке.', '&7Проклятие утраты.', '&7Баланс: %balance% %currency%', '&aЦена: %price% %currency%']
+    enchantments: {vanishing: 1}
+    special_item: sphere_strength
+    attributes: {strength: 1, attack_damage: 1.0}
