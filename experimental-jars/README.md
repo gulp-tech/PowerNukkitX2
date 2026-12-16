@@ -74,7 +74,7 @@ config **и cases/*.yml** без рестарта. Файлы: `config.yml`, `hi
 
 SHA-256 DonateCase:
 ```
-d642ade4c69c16770c9a7367408cd06853bd45db08d1483ace0401bb644e67ac  DonateCase-1.0.0.jar
+70a91ee864c7ece13c87e15579ca9580dbddff096b3f7405389c6ee20876f141  DonateCase-1.0.0.jar
 ```
 
 SHA-256:

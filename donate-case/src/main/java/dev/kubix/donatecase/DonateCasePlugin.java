@@ -168,7 +168,7 @@ public final class DonateCasePlugin extends PluginBase {
         hologramText = config.getString("hologram.text", "§6Кейс§r\n§eНажми, чтобы открыть");
         historyLimit = Math.max(10, config.getInt("history-limit", 2000));
         keysEnabled = config.getBoolean("keys.enabled", true);
-        keysRequire = config.getBoolean("keys.require", false);
+        keysRequire = config.getBoolean("keys.require", true); // ключи обязательны, пока явно не отключены
         choiceTimeoutSeconds = Math.max(3, config.getInt("choice-timeout-seconds", 15));
     }
 
@@ -220,10 +220,11 @@ public final class DonateCasePlugin extends PluginBase {
             player.sendMessage(msg("empty-case"));
             return;
         }
-        cooldowns.put(player.getUniqueId(), now);
 
-        // Виртуальные ключи: при keys.require открытие тратит один ключ.
-        if (keysEnabled && keysRequire) {
+        // Виртуальные ключи (keys.require): без ключа открыть нельзя.
+        // Проверяем ДО постановки в кулдаун — неудачная попытка его не сжигает.
+        // Работает независимо от keys.enabled (enabled — только показ счётчика).
+        if (keysRequire) {
             if (!keys.take(player.getName(), data.name, 1)) {
                 player.sendMessage(msg("no-key", "case", caseLabel(data)));
                 return;
@@ -234,6 +235,7 @@ public final class DonateCasePlugin extends PluginBase {
                 throw new IllegalArgumentException("keys.yml: " + e.getMessage(), e);
             }
         }
+        cooldowns.put(player.getUniqueId(), now);
 
         Reward reward = RewardPicker.pick(data.rewards, ThreadLocalRandom.current());
         if (reward == null) {
