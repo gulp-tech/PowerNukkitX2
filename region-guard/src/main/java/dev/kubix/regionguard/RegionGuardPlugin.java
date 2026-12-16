@@ -9,11 +9,16 @@ import dev.kubix.regionguard.protection.HopperProtectionListener;
 import dev.kubix.regionguard.protection.RegionMovementListener;
 import dev.kubix.regionguard.storage.*;
 import fr.fastedit.edit.EditEngine;
+import org.cloudburstmc.protocol.bedrock.data.command.CommandParamType;
 import org.powernukkitx.command.Command;
 import org.powernukkitx.command.CommandSender;
+import org.powernukkitx.command.data.CommandParameter;
 import org.powernukkitx.plugin.PluginBase;
 import org.powernukkitx.utils.Config;
 import java.io.File;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.TreeSet;
 
 /**
  * Region protection for player actions and FastEdit edits. Coverage limits
@@ -63,6 +68,7 @@ public final class RegionGuardPlugin extends PluginBase {
             EventBridge.register(this, new RegionMovementListener(regions, policy,
                     event -> getServer().getPluginManager().callEvent(event)));
             initialized = true;
+            refreshHints();
             getLogger().warning("RegionGuard active: player actions (events) and FastEdit writes are guarded. "
                 + "NOT covered: non-player mechanics (dispensers, physics updates) — see README.md.");
         } catch (Exception | LinkageError error) {
@@ -82,7 +88,64 @@ public final class RegionGuardPlugin extends PluginBase {
     }
     @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         synchronized (regions) {
-            return initialized && commands != null && commands.execute(sender, args);
+            boolean handled = initialized && commands != null && commands.execute(sender, args);
+            if (initialized) refreshHints(); // region ids may have changed
+            return handled;
+        }
+    }
+    /**
+     * Rebuilds the Bedrock overloads for /rg so the client shows real
+     * subcommands, existing region ids and flag names instead of the generic
+     * {@code [args: text]} (same mechanism as DonateCase hints).
+     */
+    void refreshHints() {
+        Command target = getServer().getCommandMap().getCommand("rg");
+        if (target == null) return;
+        String[] existing = new TreeSet<>(regions.snapshot().stream().map(Region::id).toList()).toArray(String[]::new);
+        boolean hasRegions = existing.length > 0;
+        // define needs a NEW id (always ID type); every other subcommand targets an existing region.
+        CommandParameter idParam = hasRegions
+                ? CommandParameter.newEnum("id", false, existing)
+                : CommandParameter.newType("id", false, CommandParamType.ID);
+        String[] flagNames = flags.snapshot().keySet().stream().sorted().toArray(String[]::new);
+        Map<String, CommandParameter[]> overloads = new LinkedHashMap<>();
+        overloads.put("define", new CommandParameter[]{
+                CommandParameter.newEnum("action", false, "define"),
+                CommandParameter.newType("newId", false, CommandParamType.ID)});
+        overloads.put("infoAt", new CommandParameter[]{
+                CommandParameter.newEnum("action", false, "info")});
+        overloads.put("region", new CommandParameter[]{
+                CommandParameter.newEnum("action", false, new String[]{"info", "delete", "redefine"}),
+                idParam});
+        overloads.put("member", new CommandParameter[]{
+                CommandParameter.newEnum("action", false, new String[]{"addowner", "removeowner", "addmember", "removemember"}),
+                idParam,
+                CommandParameter.newType("player", false, CommandParamType.MESSAGE)});
+        overloads.put("flag", new CommandParameter[]{
+                CommandParameter.newEnum("action", false, "flag"),
+                idParam,
+                CommandParameter.newEnum("name", false, flagNames),
+                CommandParameter.newType("value", false, CommandParamType.MESSAGE)});
+        overloads.put("priority", new CommandParameter[]{
+                CommandParameter.newEnum("action", false, "setpriority"),
+                idParam,
+                CommandParameter.newType("value", false, CommandParamType.INT)});
+        overloads.put("parent", new CommandParameter[]{
+                CommandParameter.newEnum("action", false, "setparent"),
+                idParam,
+                CommandParameter.newType("parent", false, CommandParamType.MESSAGE)});
+        overloads.put("misc", new CommandParameter[]{
+                CommandParameter.newEnum("action", false, new String[]{"list", "flags"})});
+        overloads.put("flagsId", new CommandParameter[]{
+                CommandParameter.newEnum("action", false, "flags"),
+                idParam});
+        target.setCommandParameters(overloads);
+        for (var player : getServer().getOnlinePlayers().values()) {
+            try {
+                player.syncAvailableCommands();
+            } catch (Throwable ignored) {
+                // Stale hints until the next join are harmless.
+            }
         }
     }
     String message(String key) { return messages.getString(key, "§cMissing message: " + key); }

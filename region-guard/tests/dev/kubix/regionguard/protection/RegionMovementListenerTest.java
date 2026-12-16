@@ -5,6 +5,7 @@ import dev.kubix.regionguard.api.event.RegionLeaveEvent;
 import dev.kubix.regionguard.core.*;
 import org.powernukkitx.Player;
 import org.powernukkitx.event.Event;
+import org.powernukkitx.event.player.PlayerJoinEvent;
 import org.powernukkitx.event.player.PlayerMoveEvent;
 import org.powernukkitx.event.player.PlayerTeleportEvent;
 import org.powernukkitx.level.Level;
@@ -14,6 +15,7 @@ import java.util.*;
 
 public class RegionMovementListenerTest {
     static boolean bypass, cancelEnter;
+    static Level joinLevel;
     static final List<Event> events=new ArrayList<>();
     static final List<String> messages=new ArrayList<>();
     public static class TestPlayer extends Player {
@@ -21,6 +23,10 @@ public class RegionMovementListenerTest {
         @Override public boolean hasPermission(String permission) { return bypass; }
         @Override public String getName() { return "Alex"; }
         @Override public void sendMessage(String text) { messages.add(text); }
+        @Override public Level getLevel() { return joinLevel; }
+        @Override public int getFloorX() { return 1; }
+        @Override public int getFloorY() { return 10; }
+        @Override public int getFloorZ() { return 1; }
     }
     public static class TestLevel extends Level {
         public TestLevel() { super(null,"","",0,(LevelProviderFactory)null,null); }
@@ -54,6 +60,12 @@ public class RegionMovementListenerTest {
         listener.onTeleport(teleport); check(!teleport.isCancelled() && events.size()==1 && events.get(0) instanceof RegionLeaveEvent,"cross-world leave");
         listener.afterTeleport(teleport); check(messages.equals(List.of("Bye r")),"farewell");
         move=new PlayerMoveEvent(player,outside,new Location(Double.NaN,10,1,level)); listener.onMove(move); check(move.isCancelled(),"non-finite location");
+        // login while already inside: greeting without a boundary crossing, %player% alias
+        events.clear(); messages.clear();
+        manager.put(flags(r,Map.of(),Map.of("greeting","Welcome %player%, you are in {region}")));
+        joinLevel=level;
+        listener.onJoin(new PlayerJoinEvent(player,""));
+        check(messages.equals(List.of("Welcome Alex, you are in r")),"join greeting with %player%");
         System.out.println("RegionMovementListener tests passed");
     }
 }

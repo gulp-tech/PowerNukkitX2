@@ -10,6 +10,7 @@ import org.powernukkitx.event.Event;
 import org.powernukkitx.event.EventHandler;
 import org.powernukkitx.event.EventPriority;
 import org.powernukkitx.event.Listener;
+import org.powernukkitx.event.player.PlayerJoinEvent;
 import org.powernukkitx.event.player.PlayerMoveEvent;
 import org.powernukkitx.event.player.PlayerTeleportEvent;
 import org.powernukkitx.level.Location;
@@ -86,7 +87,28 @@ public final class RegionMovementListener implements Listener {
                 if (text != null) { winner=region; break; }
             }
         }
-        if (text != null) player.sendMessage(text.replace("{region}",winner.id()).replace("{player}",player.getName()));
+        if (text != null) player.sendMessage(applyPlaceholders(text, player.getName(), winner.id()));
+    }
+    /** Greeting/farewell placeholders: {@code {player}}, {@code %player%} and {@code {region}}. */
+    static String applyPlaceholders(String text, String playerName, String regionId) {
+        return text.replace("{player}", playerName).replace("%player%", playerName).replace("{region}", regionId);
+    }
+    /**
+     * A player logging in already inside a region never crosses a boundary,
+     * so greet them explicitly: greeting fires for every region at the join
+     * position (same text rules as a normal entry, no API enter event).
+     */
+    @EventHandler(priority=EventPriority.MONITOR, ignoreCancelled=true)
+    public void onJoin(PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        if (player == null) return;
+        var level = player.getLevel();
+        if (level == null) return;
+        List<Region> inside;
+        synchronized (regions) {
+            inside = regions.at(level.getFolderName(), player.getFloorX(), player.getFloorY(), player.getFloorZ());
+        }
+        message(player, inside, "greeting");
     }
     private void notifyCrossing(Player player, Location from, Location to) {
         if (player == null) return;

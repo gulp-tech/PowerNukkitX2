@@ -153,7 +153,8 @@ X от `-487` до `513`, Z от `-526` до `474`, по Y вся высота �
 `fire-spread`, `lava-fire`, `water-flow`, `lava-flow`, `entry`, `exit`,
 `item-pickup`, `item-drop`, `lighter`, `vehicle-destroy`, `other-explosion`,
 `piston-move`.
-Текстовые: `greeting`, `farewell` (подстановки `{player}`, `{region}`).
+Текстовые: `greeting`, `farewell` (подстановки `{player}` / `%player%`,
+`{region}`; `greeting` также при входе на сервер внутрь региона).
 Синтаксис: `/rg flag <регион> <флаг> <allow|deny|unset>`.
 
 Новые флаги (паритет с WorldGuard 7):

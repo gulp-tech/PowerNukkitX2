@@ -71,5 +71,5 @@ SHA-256:
 
 ```
 50b244be5b561998f5b11c053cee6366edbad11f6812b438b036c95d18182d95  FastEdit-1.3.2-protected-experimental.jar
-62d8a1aabfb3a7bcdbef8941a93bf9b0066809d8a3298971b07980dcded53c2a  RegionGuard-0.1.0-experimental.jar
+6f04bfc7b10756002039d8be443a443603d5780d49294d025f8c5077fe71904c  RegionGuard-0.1.0-experimental.jar
 ```
