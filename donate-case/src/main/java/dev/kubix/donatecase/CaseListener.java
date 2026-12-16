@@ -48,7 +48,8 @@ public final class CaseListener implements Listener {
                 block.getFloorX(), block.getFloorY(), block.getFloorZ());
         if (data == null) return;
         event.setCancelled(true);
-        if (event.getPlayer() != null) {
+        // Ломатель без прав получает молчаливую отмену; подсказка — только админу.
+        if (event.getPlayer() != null && event.getPlayer().hasPermission("donatecase.admin")) {
             event.getPlayer().sendMessage(plugin.msg("protected", "case", data.name));
         }
     }
