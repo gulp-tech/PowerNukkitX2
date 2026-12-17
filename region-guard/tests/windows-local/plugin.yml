@@ -1,0 +1,5 @@
+name: ClaimLocalTest
+main: dev.kubix.claimtest.ClaimLocalTest
+version: 1.0.0
+api: [3.0.6]
+depend: [RegionGuard]
