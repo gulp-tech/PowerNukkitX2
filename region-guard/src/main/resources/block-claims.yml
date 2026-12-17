@@ -1,0 +1,26 @@
+# Приваты блоками. Изменения вступят в силу после перезапуска сервера.
+# Радиус считается от блока в каждую сторону, в том числе вверх и вниз.
+enabled: true
+recovery-seconds: 3600
+hologram-distance: 12
+# Максимальная дистанция от центра взрыва до блока привата. Стены перекрывают попадание.
+blast-distance: 4
+hologram-title: "&bПриват &7· &f{radius} блоков"
+hologram-durability: "&7Прочность: &f{current}/{max}"
+blocks:
+  iron:
+    block: minecraft:iron_block
+    radius: 5
+    durability: 0
+  gold:
+    block: minecraft:gold_block
+    radius: 8
+    durability: 0
+  diamond:
+    block: minecraft:diamond_block
+    radius: 12
+    durability: 1
+  netherite:
+    block: minecraft:netherite_block
+    radius: 15
+    durability: 3

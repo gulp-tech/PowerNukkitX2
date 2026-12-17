@@ -54,11 +54,15 @@ Minecraft BE 1.26.70, классы v69):
   Без WorldEdit-движка (не вошли осознанно): `//curve`, `//smooth`,
   `//deform`, `//gen`, `//noise`, `//forest`/`//forestgen`, `//pumpkin`,
   `//gmask` (маска есть у кисти — `//mask`), `//sel` вне cuboid.
-* `RegionGuard-0.1.0-experimental.jar` — защита регионов, **включён по
-  умолчанию**; `allow-experimental: false` в `config.yml` отключает плагин.
+* `RegionGuard-0.1.0-experimental.jar` — защита регионов, включена по
+  умолчанию; `allow-experimental: false` в `config.yml` отключает плагин.
+  В эту сборку добавлены приваты блоками. Настройки типов, радиусов, прочности
+  и голограмм находятся в `plugins/RegionGuard/block-claims.yml`; подробности
+  и ограничения — в `region-guard/README.md`. Заменять существующий JAR, а не
+  ставить второй экземпляр.
 
 Запуск: оба JAR в `plugins/` изолированного сервера. Плагины собраны под
-**Java 21** (байткод major 65 — 94/94 классов FastEdit, 30/30 RegionGuard)
+**Java 21** (байткод major 65)
 и запускаются на Java 21 и 25; какая версия Java нужна — решает ядро
 (`3.0.8-SNAPSHOT` — хватает Java 21; ядро `c67ded7c…` с классами v69 —
 Java 25). JVM-флаг
@@ -70,6 +74,6 @@ Java 25). JVM-флаг
 SHA-256:
 
 ```
-b68766e1e15e60c6a3181115ccbbe3e7372867b6e7902cc770b16641c030dd17  FastEdit-1.3.2-protected-experimental.jar
-7a378ce1ece903ce37571b0f539f7844c6f3c9289abb4a86ef67d308dabe5ea0  RegionGuard-0.1.0-experimental.jar
+b68766e1e15e60c6a3181115ccbfe3e7372867b6e7902cc770b16641c030dd17  FastEdit-1.3.2-protected-experimental.jar
+d68ea0acb191907e4e2c49b798320469330e58d0e3c47e6b28ea930ebf806ea2  RegionGuard-0.1.0-experimental.jar
 ```

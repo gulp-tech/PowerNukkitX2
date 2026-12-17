@@ -33,6 +33,7 @@ public final class RegionGuardPlugin extends PluginBase {
     private Config messages;
     private AutoCloseable fastEditGuard;
     private RegionCommand commands;
+    private BlockClaimHolograms blockClaimHolograms;
     private volatile boolean initialized;
     private final RegionManager publicRegions = new PersistentRegionManager(regions, () -> initialized, () -> saver.saveAsync());
 
@@ -52,18 +53,42 @@ public final class RegionGuardPlugin extends PluginBase {
             fastEditGuard = EditEngine.get().protection().registerRequired((uuid, level, pos) -> {
                 var player = getServer().getPlayer(uuid).orElse(null);
                 if (player == null || !isEnabled()) return false;
-                if (player.hasPermission("regionguard.bypass")) return true;
                 String world = level.getFolderName();
+                // Even operators must remove a claim through its physical block,
+                // not overwrite the anchor through FastEdit.
+                for (Region r : regions.at(world, pos.x(), pos.y(), pos.z())) {
+                    if (!r.textFlags().containsKey("blockclaim.version")) continue;
+                    try {
+                        BlockClaim c = BlockClaim.fromRegion(r);
+                        if (c.x() == pos.x() && c.y() == pos.y() && c.z() == pos.z()) return false;
+                    } catch (IllegalArgumentException invalid) { return false; }
+                }
+                if (player.hasPermission("regionguard.bypass")) return true;
                 return policy.canBuild(uuid, world, pos.x(), pos.y(), pos.z(), "block-break")
                         && policy.canBuild(uuid, world, pos.x(), pos.y(), pos.z(), "block-place");
             });
+            BlockClaimSettings claimSettings;
+            try {
+                File claimConfigFile = new File(getDataFolder(), "block-claims.yml");
+                if (!claimConfigFile.exists()) saveResource("block-claims.yml");
+                claimSettings = new BlockClaimSettings(new Config(claimConfigFile));
+            } catch (Exception invalidConfig) {
+                getLogger().critical("Block claims disabled: invalid block-claims.yml; existing regions remain protected", invalidConfig);
+                claimSettings = BlockClaimSettings.disabled();
+            }
             SelectionProvider selection = new FastEditSelectionProvider();
             commands = new RegionCommand(this, regions, flags, saver, selection);
             // EventBridge instead of PluginManager.registerEvents: registerEvents
             // needs --add-opens java.base/java.lang on Java 17+ (defineClass), and
             // the hosting launch command cannot be changed.
             EventBridge.register(this, new PlayerProtectionListener(policy));
-            EventBridge.register(this, new EnvironmentProtectionListener(regions, policy));
+            EventBridge.register(this, new EnvironmentProtectionListener(regions, policy, claimSettings.enabled));
+            EventBridge.register(this, new BlockClaimListener(this, publicRegions, claimSettings));
+            if (claimSettings.enabled) {
+                EventBridge.register(this, new BlockClaimExplosions(this, publicRegions, claimSettings));
+                blockClaimHolograms = new BlockClaimHolograms(publicRegions, claimSettings);
+                getServer().getScheduler().scheduleRepeatingTask(this, blockClaimHolograms::tick, 20);
+            }
             EventBridge.register(this, new HopperProtectionListener(regions));
             EventBridge.register(this, new RegionMovementListener(regions, policy,
                     event -> getServer().getPluginManager().callEvent(event), getLogger()));
@@ -80,6 +105,7 @@ public final class RegionGuardPlugin extends PluginBase {
         }
     }
     @Override public void onDisable() {
+        if (blockClaimHolograms != null) blockClaimHolograms.close();
         if (fastEditGuard != null) try { fastEditGuard.close(); } catch (Exception e) { getLogger().error("Could not remove FastEdit hook", e); }
         // Serialize the last snapshot with external mutations. No write may begin
         // after the final snapshot is captured.

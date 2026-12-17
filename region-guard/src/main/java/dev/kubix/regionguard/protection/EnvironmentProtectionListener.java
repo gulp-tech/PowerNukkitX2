@@ -21,10 +21,37 @@ import java.util.LinkedHashSet;
 public final class EnvironmentProtectionListener implements Listener {
     private final RegionManager regions;
     private final RegionPolicy policy;
-    public EnvironmentProtectionListener(RegionManager regions, RegionPolicy policy) { this.regions = regions; this.policy = policy; }
+    private final boolean blockClaimExplosions;
+    public EnvironmentProtectionListener(RegionManager regions, RegionPolicy policy) { this(regions, policy, false); }
+    public EnvironmentProtectionListener(RegionManager regions, RegionPolicy policy, boolean blockClaimExplosions) {
+        this.regions = regions; this.policy = policy; this.blockClaimExplosions = blockClaimExplosions;
+    }
+
+    private boolean explosionSource(Position p, String name) {
+        if (!valid(p)) return false;
+        var at = regions.at(world(p), p.getFloorX(), p.getFloorY(), p.getFloorZ());
+        // Claim-only sources may explode, but the block list is still filtered by
+        // environmental() below. An overlapping ordinary region keeps its policy.
+        if (blockClaimExplosions && !at.isEmpty() && at.stream().allMatch(r -> {
+            try { dev.kubix.regionguard.core.BlockClaim.fromRegion(r); return true; }
+            catch (IllegalArgumentException e) { return false; }
+        })) return flag(p, name, true);
+        return environmental(p, name);
+    }
 
     private boolean valid(Position p) { return p != null && p.getLevel() != null; }
     private String world(Position p) { return p.getLevel().getFolderName(); }
+    private boolean claimAnchor(Position p) {
+        if (!valid(p)) return false;
+        for (var region : regions.at(world(p), p.getFloorX(), p.getFloorY(), p.getFloorZ())) {
+            if (!region.textFlags().containsKey("blockclaim.version")) continue;
+            try {
+                var claim = dev.kubix.regionguard.core.BlockClaim.fromRegion(region);
+                if (claim.x() == p.getFloorX() && claim.y() == p.getFloorY() && claim.z() == p.getFloorZ()) return true;
+            } catch (IllegalArgumentException e) { return true; }
+        }
+        return false;
+    }
     private boolean protectedAt(Position p) {
         return !valid(p) || !regions.at(world(p),p.getFloorX(),p.getFloorY(),p.getFloorZ()).isEmpty();
     }
@@ -84,16 +111,17 @@ public final class EnvironmentProtectionListener implements Listener {
         // No actor is available: conservatively block any piston moving or destroying
         // blocks in, into, or out of protected regions — unless the region sets
         // piston-move=allow (WorldGuard 7 parity, keeps deny as the default).
-        if (!environmental(event.getBlock(), "piston-move")) { event.setCancelled(); return; }
+        if (claimAnchor(event.getBlock()) || !environmental(event.getBlock(), "piston-move")) { event.setCancelled(); return; }
         BlockFace direction = event.isExtending() ? event.getDirection() : event.getDirection().getOpposite();
         for (Block block : event.getBlocks()) {
             long x = (long)block.getFloorX()+direction.getXOffset();
             long y = (long)block.getFloorY()+direction.getYOffset();
             long z = (long)block.getFloorZ()+direction.getZOffset();
             if (x<Integer.MIN_VALUE || x>Integer.MAX_VALUE || y<Integer.MIN_VALUE || y>Integer.MAX_VALUE || z<Integer.MIN_VALUE || z>Integer.MAX_VALUE
+                    || claimAnchor(block) || claimAnchor(new Position(x,y,z,block.getLevel()))
                     || !environmental(block, "piston-move") || !environmental(new Position(x,y,z,block.getLevel()), "piston-move")) { event.setCancelled(); return; }
         }
-        for (Block block : event.getDestroyedBlocks()) if (!environmental(block, "piston-move")) { event.setCancelled(); return; }
+        for (Block block : event.getDestroyedBlocks()) if (claimAnchor(block) || !environmental(block, "piston-move")) { event.setCancelled(); return; }
     }
     @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
     public void onEntityExplosion(EntityExplodeEvent event) {
@@ -101,9 +129,9 @@ public final class EnvironmentProtectionListener implements Listener {
         // anchors, unknown sources) is governed by other-explosion.
         String flag = event.getEntity() instanceof EntityCreeper ? "creeper-explosion" :
                 (event.getEntity() instanceof EntityTnt || event.getEntity() instanceof EntityTntMinecart) ? "tnt" : "other-explosion";
-        if (!environmental(event.getPosition(),flag)) { event.setCancelled(); return; }
+        if (!explosionSource(event.getPosition(),flag)) { event.setCancelled(); return; }
         var blocks = new ArrayList<Block>();
-        for (Block block : event.getBlockList()) if (environmental(block,flag)) blocks.add(block);
+        for (Block block : event.getBlockList()) if (!claimAnchor(block) && environmental(block,flag)) blocks.add(block);
         var ignitions = new LinkedHashSet<Block>();
         for (Block block : event.getIgnitions()) if (environmental(block,flag)) ignitions.add(block);
         event.setBlockList(blocks); event.setIgnitions(ignitions);
@@ -111,9 +139,9 @@ public final class EnvironmentProtectionListener implements Listener {
     @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled=true)
     public void onBlockExplosion(BlockExplodeEvent event) {
         // Bed/anchor explosions arrive as block explosions: other-explosion governs them.
-        if (!environmental(event.getPosition(),"other-explosion")) { event.setCancelled(); return; }
+        if (!explosionSource(event.getPosition(),"other-explosion")) { event.setCancelled(); return; }
         var blocks = new LinkedHashSet<Block>();
-        for (Block block : event.getAffectedBlocks()) if (environmental(block,"other-explosion")) blocks.add(block);
+        for (Block block : event.getAffectedBlocks()) if (!claimAnchor(block) && environmental(block,"other-explosion")) blocks.add(block);
         var ignitions = new LinkedHashSet<Block>();
         for (Block block : event.getIgnitions()) if (environmental(block,"other-explosion")) ignitions.add(block);
         event.setAffectedBlocks(blocks); event.setIgnitions(ignitions);

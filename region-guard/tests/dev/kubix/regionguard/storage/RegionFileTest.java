@@ -27,6 +27,10 @@ public final class RegionFileTest {
    try { file.load(); throw new AssertionError("cycle accepted"); } catch (java.io.IOException expected) { }
    file.save(List.of(parent));
    if (!file.load().equals(List.of(parent))) throw new AssertionError("overwrite");
+   var claim = new BlockClaim("world", "block_claim", 4, 70, -8, 12, uuid, "diamond", 1, 0, 123456789L);
+   file.save(List.of(parent, claim.toRegion(-64, 319)));
+   Region loadedClaim = file.load().stream().filter(r -> r.id().equals("block_claim")).findFirst().orElseThrow();
+   if (!BlockClaim.fromRegion(loadedClaim).equals(claim)) throw new AssertionError("claim data did not survive save/restart");
    var writer = new OrderedRegionWriter(file);
    var older = writer.capture(List.of(parent));
    var newer = writer.capture(List.of(parent, child));

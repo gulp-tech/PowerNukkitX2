@@ -1,0 +1,5 @@
+name: ClaimSmoke
+main: dev.kubix.claimtest.ClaimSmoke
+version: 1.0.0
+api: [3.0.6]
+depend: [RegionGuard]

@@ -10,3 +10,4 @@ java -cp "$build_dir" dev.kubix.regionguard.core.ChunkRegionManagerTest
 
 java -cp "$build_dir" dev.kubix.regionguard.core.RegionPolicyTest
 java -cp "$build_dir" dev.kubix.regionguard.core.PersistentRegionManagerTest
+java -cp "$build_dir" dev.kubix.regionguard.core.BlockClaimTest
