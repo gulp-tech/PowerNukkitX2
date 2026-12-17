@@ -19,25 +19,11 @@ public class SchemCommand extends FeCommand {
         switch (args[0].toLowerCase()) {
             case "save" -> {
                 require(args.length >= 2, "usage: //schem save <name>");
-                require(session.clipboard() != null, "your clipboard is empty — //copy first");
-                String name = sanitize(args[1]);
-                SchematicIO.save(session.clipboard(), name);
-                p.sendMessage("§dFastEdit §7| saved §f" + name + ".mcstructure");
+                doSave(p, session, args[1]);
             }
             case "load" -> {
                 require(args.length >= 2, "usage: //schem load <name>");
-                String name = sanitize(args[1]);
-                require(SchematicIO.exists(name), "no such schematic: " + name);
-                Clipboard c;
-                try { c = SchematicIO.load(name); }
-                catch (Exception e) {
-                    FastEdit.get().getLogger().error("[FastEdit] schem load '" + name + "' failed", e);
-                    throw new IllegalArgumentException("load failed: " + describe(e));
-                }
-                require(c != null, "failed to load: " + name);
-                session.setClipboard(c);
-                p.sendMessage("§dFastEdit §7| loaded §f" + name
-                    + " §7(" + c.width() + "×" + c.height() + "×" + c.length() + ")");
+                doLoad(p, session, args[1]);
             }
             case "list" -> {
                 List<String> all = SchematicIO.list();
@@ -54,7 +40,33 @@ public class SchemCommand extends FeCommand {
         return true;
     }
 
-    private static String sanitize(String name) {
+    /** Shared with the WorldEdit-style //load alias. */
+    static void doLoad(Player p, Session session, String name) {
+        require(!name.isBlank(), "name required");
+        String n = sanitize(name);
+        require(SchematicIO.exists(n), "no such schematic: " + n);
+        Clipboard c;
+        try { c = SchematicIO.load(n); }
+        catch (Exception e) {
+            FastEdit.get().getLogger().error("[FastEdit] schem load '" + n + "' failed", e);
+            throw new IllegalArgumentException("load failed: " + describe(e));
+        }
+        require(c != null, "failed to load: " + n);
+        session.setClipboard(c);
+        p.sendMessage("§dFastEdit §7| loaded §f" + n
+            + " §7(" + c.width() + "×" + c.height() + "×" + c.length() + ")");
+    }
+
+    /** Shared with the WorldEdit-style //save alias. */
+    static void doSave(Player p, Session session, String name) {
+        require(!name.isBlank(), "name required");
+        require(session.clipboard() != null, "your clipboard is empty — //copy first");
+        String n = sanitize(name);
+        SchematicIO.save(session.clipboard(), n);
+        p.sendMessage("§dFastEdit §7| saved §f" + n + ".mcstructure");
+    }
+
+    static String sanitize(String name) {
         return name.replaceAll("[^a-zA-Z0-9_./:-]", "_");
     }
 }

@@ -43,6 +43,9 @@ import fr.fastedit.command.StackCommand;
 import fr.fastedit.command.UndoCommand;
 import fr.fastedit.command.WallsCommand;
 import fr.fastedit.command.WandCommand;
+// WorldEdit-parity batch (pos, outset, hcyl, nav, calc, …) — wildcard is fine
+// next to the explicit imports above; every class name is unique.
+import fr.fastedit.command.*;
 import fr.fastedit.clipboard.UnknownBlocks;
 import fr.fastedit.edit.EditEngine;
 import fr.fastedit.listener.CommandAliasListener;
@@ -132,7 +135,42 @@ public class FastEdit extends PluginBase {
         register(map, new FixLavaCommand());
         register(map, new ExCommand());
         register(map, new FillCommand());
-        register(map, new ButcherCommand());
+            register(map, new ButcherCommand());
+
+            // WorldEdit parity — info & selection
+            register(map, new PosCommand());
+            register(map, new ExpandWandCommand());
+            register(map, new OutsetCommand());
+            register(map, new InsetCommand());
+            register(map, new VolumeCommand());
+            register(map, new CountCommand());
+            register(map, new ChunkInfoCommand());
+            register(map, new ClearHistoryCommand());
+            // WorldEdit parity — shapes
+            register(map, new HcylCommand());
+            register(map, new HpyramidCommand());
+            register(map, new MixCommand());
+            // WorldEdit parity — replace variants
+            register(map, new ReplaceAboveCommand());
+            register(map, new ReplaceBelowCommand());
+            register(map, new ReplaceNearCommand());
+            // WorldEdit parity — nature
+            register(map, new SnowCommand());
+            register(map, new ThawCommand());
+            register(map, new GreenCommand());
+            // WorldEdit parity — navigation
+            register(map, new JumptoCommand());
+            register(map, new ThruCommand());
+            register(map, new UpCommand());
+            register(map, new AscendCommand());
+            register(map, new DescendCommand());
+            register(map, new CeilCommand());
+            register(map, new UnstuckCommand());
+            // WorldEdit parity — utility
+            register(map, new CalcCommand());
+            register(map, new LoadCommand());
+            register(map, new SaveCommand());
+            register(map, new SetBiomeCommand());
 
             getLogger().info("§aFastEdit ready — //wand to start.");
         } catch (Throwable t) {

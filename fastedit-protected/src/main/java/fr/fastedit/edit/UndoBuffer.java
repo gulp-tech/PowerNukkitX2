@@ -126,4 +126,12 @@ public final class UndoBuffer {
 
     public int undoSize() { return undo.size(); }
     public int redoSize() { return redo.size(); }
+
+    /** Drops the whole undo/redo history (//clearhistory). */
+    public void clear() {
+        undo.clear();
+        redo.clear();
+        undoBlocks = 0;
+        redoBlocks = 0;
+    }
 }

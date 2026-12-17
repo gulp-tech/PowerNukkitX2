@@ -45,6 +45,15 @@ Minecraft BE 1.26.70, классы v69):
   операции `max-blocks-per-operation` в `config.yml` (по умолчанию
   3 000 000 — `//set`/`//stack`/`//paste` сверх лимита дают отказ с
   сообщением вместо лагов; `0` — без лимита).
+  Полнота WorldEdit (+28 команд, видны только при праве `fastedit.use`,
+  default: op): `//pos`, `//expandwand`, `//outset`, `//inset`, `//volume`,
+  `//count`, `//chunkinfo`, `//clearhistory`, `//hcyl`, `//hpyramid`, `//mix`,
+  `//replaceabove`, `//replacebelow`, `//replacenear`, `//snow`, `//thaw`,
+  `//green`, `//setbiome`, `//jumpto`, `//thru`, `//up`, `//ascend`,
+  `//descend`, `//ceil`, `//unstuck`, `//calc`, `//load`, `//save`.
+  Без WorldEdit-движка (не вошли осознанно): `//curve`, `//smooth`,
+  `//deform`, `//gen`, `//noise`, `//forest`/`//forestgen`, `//pumpkin`,
+  `//gmask` (маска есть у кисти — `//mask`), `//sel` вне cuboid.
 * `RegionGuard-0.1.0-experimental.jar` — защита регионов, **включён по
   умолчанию**; `allow-experimental: false` в `config.yml` отключает плагин.
 
@@ -61,6 +70,6 @@ Java 25). JVM-флаг
 SHA-256:
 
 ```
-05d40e0647b23dac952bc432d034e3728042e136f89b5f3fab4a9ff3329b1ed5  FastEdit-1.3.2-protected-experimental.jar
+b68766e1e15e60c6a3181115ccbbe3e7372867b6e7902cc770b16641c030dd17  FastEdit-1.3.2-protected-experimental.jar
 7a378ce1ece903ce37571b0f539f7844c6f3c9289abb4a86ef67d308dabe5ea0  RegionGuard-0.1.0-experimental.jar
 ```
