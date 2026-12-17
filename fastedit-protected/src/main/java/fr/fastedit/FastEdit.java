@@ -57,6 +57,14 @@ public class FastEdit extends PluginBase {
     private static FastEdit INSTANCE;
     public static FastEdit get() { return INSTANCE; }
 
+    /**
+     * Max blocks ONE edit may touch (//set, //stack, //replace, //paste volume…).
+     * Bigger edits are rejected with a message instead of lagging the server.
+     * 0 = unlimited. Backed by config.yml {@code max-blocks-per-operation}.
+     */
+    private static volatile int maxBlocksPerOperation = 3_000_000;
+    public static int maxBlocksPerOperation() { return maxBlocksPerOperation; }
+
     @Override
     public void onLoad() { INSTANCE = this; }
 
@@ -66,6 +74,20 @@ public class FastEdit extends PluginBase {
             EditEngine.boot(this);
             SelectionOutline.boot(this);
             UnknownBlocks.load();
+            // PNX reloadConfig() parses plugins/FastEdit/config.yml itself, and the
+            // first getConfig() creates an EMPTY file (loadAs("") -> null -> NPE in
+            // getInt). Copy the bundled resource over that empty file — never over a
+            // user-edited one. A config problem must never kill startup.
+            try {
+                java.io.File cfgFile = new java.io.File(getDataFolder(), "config.yml");
+                if (!cfgFile.exists() || cfgFile.length() == 0) {
+                    saveResource("config.yml", true);
+                }
+                maxBlocksPerOperation = getConfig().getInt("max-blocks-per-operation", 3_000_000);
+            } catch (Throwable t) {
+                getLogger().error("[FastEdit] config load failed, using default max-blocks-per-operation="
+                    + maxBlocksPerOperation + ": " + t);
+            }
 
             safeRegister(new WandListener());
             safeRegister(new CommandAliasListener());

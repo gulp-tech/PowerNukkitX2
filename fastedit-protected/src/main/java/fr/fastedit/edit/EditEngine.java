@@ -14,6 +14,7 @@ import org.powernukkitx.level.format.IChunk;
 import org.powernukkitx.math.BlockVector3;
 import org.powernukkitx.plugin.Plugin;
 import org.powernukkitx.utils.RuntimeBlockDefinition;
+import fr.fastedit.FastEdit;
 import fr.fastedit.math.Vec3;
 
 import java.util.ArrayDeque;
@@ -94,6 +95,16 @@ public class EditEngine {
         planners.execute(() -> {
             try {
                 planner.accept(session);
+                int max = FastEdit.maxBlocksPerOperation();
+                if (max > 0 && session.size() > max) {
+                    final int planned = session.size();
+                    Server.getInstance().getScheduler().scheduleTask(plugin, () -> {
+                        if (onError != null) onError.accept(new IllegalStateException(
+                            "edit too large: " + planned + " blocks exceeds max-blocks-per-operation ("
+                                + max + ") — shrink the selection or split the edit"));
+                    });
+                    return;
+                }
                 long cap = safeBlockCap();
                 if (session.size() > cap) {
                     Server.getInstance().getScheduler().scheduleTask(plugin, () -> {

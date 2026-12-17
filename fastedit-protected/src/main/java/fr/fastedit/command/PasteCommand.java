@@ -2,6 +2,7 @@ package fr.fastedit.command;
 
 import org.powernukkitx.Player;
 import org.powernukkitx.block.BlockState;
+import fr.fastedit.FastEdit;
 import fr.fastedit.block.Mask;
 import fr.fastedit.clipboard.Clipboard;
 import fr.fastedit.clipboard.UnknownBlocks;
@@ -45,6 +46,12 @@ public class PasteCommand extends FeCommand {
 
         final int W = clip.width(), H = clip.height(), L = clip.length();
         final long volume = (long) W * H * L;
+        // Rejected before anything is planned or written: a huge territory
+        // pasted in one go would hammer the main thread for minutes.
+        final int maxBlocks = FastEdit.maxBlocksPerOperation();
+        require(maxBlocks <= 0 || volume <= maxBlocks,
+            "paste too large: " + volume + " blocks exceeds max-blocks-per-operation ("
+                + maxBlocks + ") — split it: //copy smaller parts and paste them one by one");
         final Vec3 off = clip.offset();
         final long[] cursor = {0};
 

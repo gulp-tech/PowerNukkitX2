@@ -4,6 +4,7 @@ import org.powernukkitx.block.BlockProperties;
 import org.powernukkitx.block.BlockState;
 import org.powernukkitx.block.property.type.BlockPropertyType;
 import org.powernukkitx.registry.Registries;
+import fr.fastedit.clipboard.LegacyIds;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -58,9 +59,11 @@ public final class Blocks {
             states = s.substring(open + 1, s.length() - 1).trim();
         }
 
+        String resolved = resolve(id);
+        if (resolved == null) return null;
         BlockProperties props;
         try {
-            props = Registries.BLOCK.getBlockProperties(normalize(id));
+            props = Registries.BLOCK.getBlockProperties(resolved);
         } catch (IllegalArgumentException unknown) {
             return null;
         }
@@ -145,6 +148,32 @@ public final class Blocks {
             sb.append(v instanceof Enum<?> e ? e.name().toLowerCase(Locale.ROOT) : v);
         }
         return sb.toString();
+    }
+
+    /**
+     * Resolves any spelling the commands accept into a registry id:
+     * numeric legacy id ({@code //set 0}, {@code //set 41}), Java/legacy
+     * alias ({@code //set stonebrick}), bare or prefixed modern id.
+     *
+     * @return {@code null} when the spelling maps to nothing known.
+     */
+    static String resolve(String raw) {
+        String s = raw.trim();
+        if (s.isEmpty()) return null;
+        if (s.startsWith("minecraft:")) s = s.substring("minecraft:".length());
+        if (!s.isEmpty() && s.chars().allMatch(Character::isDigit)) {
+            int n;
+            try {
+                n = Integer.parseInt(s);
+            } catch (NumberFormatException overflow) {
+                return null;
+            }
+            String legacy = LegacyIds.lookup(n);
+            if (legacy == null) return null;
+            s = legacy.startsWith("minecraft:") ? legacy.substring("minecraft:".length()) : legacy;
+        }
+        // BlockAliases maps FULL ids (minecraft:stonebrick -> minecraft:stone_bricks).
+        return BlockAliases.translate(normalize(s));
     }
 
     public static String normalize(String token) {

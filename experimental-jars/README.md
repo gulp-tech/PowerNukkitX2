@@ -39,6 +39,12 @@ Minecraft BE 1.26.70, классы v69):
   атомарными правками (все-или-ничего, предварительная проверка, откат,
   атомарные undo/redo). Без зарегистрированного обязательного guard (его
   регистрирует RegionGuard) блокирует редактирование.
+  Декабрь 2026: `//set` принимает все блоки — числовые legacy-id
+  (`//set 0`, `//set 41`, `//set 255`), алиасы (`grass`, `stonebrick`,
+  `concrete`) и modern id, включая веса (`50%0,50%stone`); лимит одной
+  операции `max-blocks-per-operation` в `config.yml` (по умолчанию
+  3 000 000 — `//set`/`//stack`/`//paste` сверх лимита дают отказ с
+  сообщением вместо лагов; `0` — без лимита).
 * `RegionGuard-0.1.0-experimental.jar` — защита регионов, **включён по
   умолчанию**; `allow-experimental: false` в `config.yml` отключает плагин.
 
@@ -55,6 +61,6 @@ Java 25). JVM-флаг
 SHA-256:
 
 ```
-50b244be5b561998f5b11c053cee6366edbad11f6812b438b036c95d18182d95  FastEdit-1.3.2-protected-experimental.jar
+05d40e0647b23dac952bc432d034e3728042e136f89b5f3fab4a9ff3329b1ed5  FastEdit-1.3.2-protected-experimental.jar
 7a378ce1ece903ce37571b0f539f7844c6f3c9289abb4a86ef67d308dabe5ea0  RegionGuard-0.1.0-experimental.jar
 ```

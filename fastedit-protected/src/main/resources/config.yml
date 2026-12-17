@@ -1,0 +1,5 @@
+# FastEdit limits.
+# The biggest number of blocks ONE edit may touch (//set, //stack, //replace,
+# //paste volume, ...). Bigger edits are rejected with a message instead of
+# lagging the server. 0 = no limit.
+max-blocks-per-operation: 3000000

@@ -3,7 +3,7 @@ package fr.fastedit.clipboard;
 import java.util.HashMap;
 import java.util.Map;
 
-final class LegacyIds {
+public final class LegacyIds {
 
     private static final Map<Integer, String> MAP = new HashMap<>();
 
@@ -86,5 +86,6 @@ final class LegacyIds {
 
     private static void put(int id, String suffix) { MAP.put(id, "minecraft:" + suffix); }
 
-    static String lookup(int id) { return MAP.get(id); }
+    /** @return full id like {@code minecraft:air}, or {@code null} when unknown. */
+    public static String lookup(int id) { return MAP.get(id); }
 }
